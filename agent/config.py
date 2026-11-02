@@ -52,25 +52,25 @@ class Config:
     petpooja_dummy_api_base_url: str = os.getenv("PETPOOJA_DUMMY_API_BASE_URL", "http://127.0.0.1:8000/dummy-petpooja")
     petpooja_rest_id: str = os.getenv("PETPOOJA_REST_ID", "DUMMY-REST-ID")
 
-    # Confirmed via Petpooja dashboard (Menu > Taxes): GST 5% = CGST@2.5% +
-    # SGST@2.5%, Forward Tax — but the dashboard UI doesn't expose the
-    # underlying numeric tax IDs the save_order API needs; waiting on
-    # Petpooja to confirm those (see docs/PETPOOJA_TAX_INFO_REQUEST_EMAIL.txt).
-    # Left blank until then — petpooja_payload.py sends no tax at all (same
-    # as before) rather than a wrong/invented ID.
     # Petpooja certification only, path from the repo root. Leave unset in production.
     petpooja_test_menu_file: str = os.getenv("PETPOOJA_TEST_MENU_FILE", "")
+    # CGST/SGST tax IDs from the Petpooja menu's `taxes` list (sync_petpooja_menu.py
+    # prints them). Blank = orders are sent with no tax.
     petpooja_cgst_tax_id: str = os.getenv("PETPOOJA_CGST_TAX_ID", "")
     petpooja_sgst_tax_id: str = os.getenv("PETPOOJA_SGST_TAX_ID", "")
 
     # 'real' provider (staging today, production later — see
     # petpooja_order_provider.py's RealPetpoojaOrderProvider). Staging vs.
-    # production is meant to be exactly this: swap these four values in
-    # .env, nothing else — same save_order URL pattern, different
+    # production is meant to be exactly this: swap the values in .env and
+    # run sync_petpooja_menu.py --write — same save_order URL pattern, different
     # credentials (Petpooja will confirm if production's URL differs).
     petpooja_app_key: str = os.getenv("PETPOOJA_APP_KEY", "")
     petpooja_app_secret: str = os.getenv("PETPOOJA_APP_SECRET", "")
     petpooja_access_token: str = os.getenv("PETPOOJA_ACCESS_TOKEN", "")
+    petpooja_fetch_menu_url: str = os.getenv(
+        "PETPOOJA_FETCH_MENU_URL",
+        "https://qle1yy2ydc.execute-api.ap-southeast-1.amazonaws.com/V1/mapped_restaurant_menus",
+    )
     petpooja_save_order_url: str = os.getenv(
         "PETPOOJA_SAVE_ORDER_URL",
         "https://qle1yy2ydc.execute-api.ap-southeast-1.amazonaws.com/V1/save_order",
