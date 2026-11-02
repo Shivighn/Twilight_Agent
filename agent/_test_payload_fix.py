@@ -20,11 +20,11 @@ from config import config
 
 async def main():
     order = {
-        "whatsapp_message_id": "3A25F6V6SDF666VS51",
-        "bus_number": "TEST8401",
-        "passenger_count": 6,
+        "whatsapp_message_id": "3A25F6V6SDF666VS544",
+        "bus_number": "TG13T2620",
+        "passenger_count": 1,
         "items": [
-            {"matched_item_id": "821", "matched_item_name": "Chicken Dum Biryani Plate", "price": 245, "quantity": 2},
+            {"matched_item_id": "720", "matched_item_name": "vegetable dum birryani", "price": 245, "quantity": 1},
         ],
     }
     provider = get_provider(config.petpooja_order_provider)

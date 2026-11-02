@@ -1,0 +1,570 @@
+
+python _test_case_orders.py
+create_order payload: {
+  "orderinfo": {
+    "OrderInfo": {
+      "Restaurant": {
+        "details": {
+          "res_name": "Twilight T44 Captain Orders",
+          "restID": "js51a42pb3",
+          "contact_information": ""
+        }
+      },
+      "Customer": {
+        "details": {
+          "name": "Vehicle TESTCASE1",
+          "phone": "0000000000",
+          "email": "",
+          "address": "Terminal 44, Hyderabad",
+          "latitude": "0",
+          "longitude": "0"
+        }
+      },
+      "Order": {
+        "details": {
+          "orderID": "TC1-1793601916",
+          "preorder_date": "2026-11-02",
+          "preorder_time": "12:15:16",
+          "advanced_order": "N",
+          "service_charge": "0",
+          "sc_tax_amount": "0",
+          "dc_tax_percentage": "0",
+          "dc_tax_amount": "0",
+          "pc_tax_amount": "0",
+          "pc_tax_percentage": "0",
+          "order_type": "D",
+          "payment_type": "COD",
+          "enable_delivery": 0,
+          "no_of_persons": "1",
+          "discount_total": "0.00",
+          "discount_type": "F",
+          "tax_total": "14.00",
+          "total": "294.00",
+          "description": "Captain order via WhatsApp \u2014 message TC1-1793601916",
+          "created_on": "2026-11-02 12:15:16",
+          "callback_url": ""
+        }
+      },
+      "OrderItem": {
+        "details": [
+          {
+            "id": "36814",
+            "name": "Spring Roll",
+            "item_tax": [
+              {
+                "id": "3974",
+                "name": "CGST",
+                "tax_percentage": "2.5",
+                "amount": "7.00"
+              },
+              {
+                "id": "3975",
+                "name": "SGST",
+                "tax_percentage": "2.5",
+                "amount": "7.00"
+              }
+            ],
+            "item_discount": "0.00",
+            "price": "140.00",
+            "final_price": "140.00",
+            "quantity": "2",
+            "description": "",
+            "tax_inclusive": false,
+            "gst_liability": "restaurant",
+            "variation_name": "",
+            "variation_id": "",
+            "AddonItem": {
+              "details": []
+            }
+          }
+        ]
+      },
+      "Tax": {
+        "details": [
+          {
+            "id": "3974",
+            "title": "CGST",
+            "type": "P",
+            "price": "2.5",
+            "tax": "7.00",
+            "restaurant_liable_amt": "7.00"
+          },
+          {
+            "id": "3975",
+            "title": "SGST",
+            "type": "P",
+            "price": "2.5",
+            "tax": "7.00",
+            "restaurant_liable_amt": "7.00"
+          }
+        ]
+      }
+    },
+    "udid": "",
+    "device_type": "Web"
+  },
+  "app_key": "***",
+  "app_secret": "***",
+  "access_token": "***"
+}
+2026-11-02 12:15:18.162 | INFO     | providers.petpooja_order_provider:create_order:123 - [PetpoojaReal] create_order -> petpooja orderID  (client TC1-1793601916)
+2026-11-02 12:15:18.163 | INFO     | providers.petpooja_order_provider:create_order:114 - [PetpoojaReal] create_order payload: {
+  "orderinfo": {
+    "OrderInfo": {
+      "Restaurant": {
+        "details": {
+          "res_name": "Twilight T44 Captain Orders",
+          "restID": "js51a42pb3",
+          "contact_information": ""
+        }
+      },
+      "Customer": {
+        "details": {
+          "name": "Vehicle TESTCASE2",
+          "phone": "0000000000",
+          "email": "",
+          "address": "Terminal 44, Hyderabad",
+          "latitude": "0",
+          "longitude": "0"
+        }
+      },
+      "Order": {
+        "details": {
+          "orderID": "TC2-1793601916",
+          "preorder_date": "2026-11-02",
+          "preorder_time": "12:15:18",
+          "advanced_order": "N",
+          "service_charge": "0",
+          "sc_tax_amount": "0",
+          "dc_tax_percentage": "0",
+          "dc_tax_amount": "0",
+          "pc_tax_amount": "0",
+          "pc_tax_percentage": "0",
+          "order_type": "D",
+          "payment_type": "COD",
+          "enable_delivery": 0,
+          "no_of_persons": "1",
+          "discount_total": "0.00",
+          "discount_type": "F",
+          "tax_total": "7.50",
+          "total": "157.50",
+          "description": "Captain order via WhatsApp \u2014 message TC2-1793601916",
+          "created_on": "2026-11-02 12:15:18",
+          "callback_url": ""
+        }
+      },
+      "OrderItem": {
+        "details": [
+          {
+            "id": "36842",
+            "name": "Tea",
+            "item_tax": [
+              {
+                "id": "3974",
+                "name": "CGST",
+                "tax_percentage": "2.5",
+                "amount": "3.75"
+              },
+              {
+                "id": "3975",
+                "name": "SGST",
+                "tax_percentage": "2.5",
+                "amount": "3.75"
+              }
+            ],
+            "item_discount": "0.00",
+            "price": "75.00",
+            "final_price": "75.00",
+            "quantity": "2",
+            "description": "",
+            "tax_inclusive": false,
+            "gst_liability": "restaurant",
+            "variation_name": "",
+            "variation_id": "",
+            "AddonItem": {
+              "details": [
+                {
+                  "id": "94592",
+                  "name": "Coke",
+                  "group_name": "Customization",
+                  "price": "40",
+                  "group_id": 17430,
+                  "quantity": "1"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "Tax": {
+        "details": [
+          {
+            "id": "3974",
+            "title": "CGST",
+            "type": "P",
+            "price": "2.5",
+            "tax": "3.75",
+            "restaurant_liable_amt": "3.75"
+          },
+          {
+            "id": "3975",
+            "title": "SGST",
+            "type": "P",
+            "price": "2.5",
+            "tax": "3.75",
+            "restaurant_liable_amt": "3.75"
+          }
+        ]
+      }
+    },
+    "udid": "",
+    "device_type": "Web"
+  },
+  "app_key": "***",
+  "app_secret": "***",
+  "access_token": "***"
+}
+2026-11-02 12:15:18.845 | INFO     | providers.petpooja_order_provider:create_order:123 - [PetpoojaReal] create_order -> petpooja orderID  (client TC2-1793601916)
+2026-11-02 12:15:18.846 | INFO     | providers.petpooja_order_provider:create_order:114 - [PetpoojaReal] create_order payload: {
+  "orderinfo": {
+    "OrderInfo": {
+      "Restaurant": {
+        "details": {
+          "res_name": "Twilight T44 Captain Orders",
+          "restID": "js51a42pb3",
+          "contact_information": ""
+        }
+      },
+      "Customer": {
+        "details": {
+          "name": "Vehicle TESTCASE3",
+          "phone": "0000000000",
+          "email": "",
+          "address": "Terminal 44, Hyderabad",
+          "latitude": "0",
+          "longitude": "0"
+        }
+      },
+      "Order": {
+        "details": {
+          "orderID": "TC3-1793601916",
+          "preorder_date": "2026-11-02",
+          "preorder_time": "12:15:18",
+          "advanced_order": "N",
+          "service_charge": "0",
+          "sc_tax_amount": "0",
+          "dc_tax_percentage": "0",
+          "dc_tax_amount": "0",
+          "pc_tax_amount": "0",
+          "pc_tax_percentage": "0",
+          "order_type": "D",
+          "payment_type": "COD",
+          "enable_delivery": 0,
+          "no_of_persons": "1",
+          "discount_total": "0.00",
+          "discount_type": "F",
+          "tax_total": "5.50",
+          "total": "115.50",
+          "description": "Captain order via WhatsApp \u2014 message TC3-1793601916",
+          "created_on": "2026-11-02 12:15:18",
+          "callback_url": ""
+        }
+      },
+      "OrderItem": {
+        "details": [
+          {
+            "id": "37000",
+            "name": "Veg Fried Rice (Half)",
+            "item_tax": [
+              {
+                "id": "3974",
+                "name": "CGST",
+                "tax_percentage": "2.5",
+                "amount": "2.75"
+              },
+              {
+                "id": "3975",
+                "name": "SGST",
+                "tax_percentage": "2.5",
+                "amount": "2.75"
+              }
+            ],
+            "item_discount": "0.00",
+            "price": "110.00",
+            "final_price": "110.00",
+            "quantity": "1",
+            "description": "",
+            "tax_inclusive": false,
+            "gst_liability": "restaurant",
+            "variation_name": "Half",
+            "variation_id": "14364",
+            "AddonItem": {
+              "details": []
+            }
+          }
+        ]
+      },
+      "Tax": {
+        "details": [
+          {
+            "id": "3974",
+            "title": "CGST",
+            "type": "P",
+            "price": "2.5",
+            "tax": "2.75",
+            "restaurant_liable_amt": "2.75"
+          },
+          {
+            "id": "3975",
+            "title": "SGST",
+            "type": "P",
+            "price": "2.5",
+            "tax": "2.75",
+            "restaurant_liable_amt": "2.75"
+          }
+        ]
+      }
+    },
+    "udid": "",
+    "device_type": "Web"
+  },
+  "app_key": "***",
+  "app_secret": "***",
+  "access_token": "***"
+}
+2026-11-02 12:15:19.480 | INFO     | providers.petpooja_order_provider:create_order:123 - [PetpoojaReal] create_order -> petpooja orderID  (client TC3-1793601916)
+2026-11-02 12:15:19.480 | INFO     | providers.petpooja_order_provider:create_order:114 - [PetpoojaReal] create_order payload: {
+  "orderinfo": {
+    "OrderInfo": {
+      "Restaurant": {
+        "details": {
+          "res_name": "Twilight T44 Captain Orders",
+          "restID": "js51a42pb3",
+          "contact_information": ""
+        }
+      },
+      "Customer": {
+        "details": {
+          "name": "Vehicle TESTCASE4",
+          "phone": "0000000000",
+          "email": "",
+          "address": "Terminal 44, Hyderabad",
+          "latitude": "0",
+          "longitude": "0"
+        }
+      },
+      "Order": {
+        "details": {
+          "orderID": "TC4-1793601916",
+          "preorder_date": "2026-11-02",
+          "preorder_time": "12:15:19",
+          "advanced_order": "N",
+          "service_charge": "0",
+          "sc_tax_amount": "0",
+          "dc_tax_percentage": "0",
+          "dc_tax_amount": "0",
+          "pc_tax_amount": "0",
+          "pc_tax_percentage": "0",
+          "order_type": "D",
+          "payment_type": "COD",
+          "enable_delivery": 0,
+          "no_of_persons": "1",
+          "discount_total": "12.00",
+          "discount_type": "F",
+          "tax_total": "5.40",
+          "total": "113.40",
+          "description": "Captain order via WhatsApp \u2014 message TC4-1793601916",
+          "created_on": "2026-11-02 12:15:19",
+          "callback_url": ""
+        }
+      },
+      "OrderItem": {
+        "details": [
+          {
+            "id": "36844",
+            "name": "Cold Coffee",
+            "item_tax": [
+              {
+                "id": "3974",
+                "name": "CGST",
+                "tax_percentage": "2.5",
+                "amount": "2.70"
+              },
+              {
+                "id": "3975",
+                "name": "SGST",
+                "tax_percentage": "2.5",
+                "amount": "2.70"
+              }
+            ],
+            "item_discount": "12.00",
+            "price": "120.00",
+            "final_price": "108.00",
+            "quantity": "1",
+            "description": "",
+            "tax_inclusive": false,
+            "gst_liability": "restaurant",
+            "variation_name": "",
+            "variation_id": "",
+            "AddonItem": {
+              "details": []
+            }
+          }
+        ]
+      },
+      "Tax": {
+        "details": [
+          {
+            "id": "3974",
+            "title": "CGST",
+            "type": "P",
+            "price": "2.5",
+            "tax": "2.70",
+            "restaurant_liable_amt": "2.70"
+          },
+          {
+            "id": "3975",
+            "title": "SGST",
+            "type": "P",
+            "price": "2.5",
+            "tax": "2.70",
+            "restaurant_liable_amt": "2.70"
+          }
+        ]
+      }
+    },
+    "udid": "",
+    "device_type": "Web"
+  },
+  "app_key": "***",
+  "app_secret": "***",
+  "access_token": "***"
+}
+2026-11-02 12:15:20.087 | INFO     | providers.petpooja_order_provider:create_order:123 - [PetpoojaReal] create_order -> petpooja orderID  (client TC4-1793601916)
+2026-11-02 12:15:20.088 | INFO     | providers.petpooja_order_provider:create_order:114 - [PetpoojaReal] create_order payload: {
+  "orderinfo": {
+    "OrderInfo": {
+      "Restaurant": {
+        "details": {
+          "res_name": "Twilight T44 Captain Orders",
+          "restID": "js51a42pb3",
+          "contact_information": ""
+        }
+      },
+      "Customer": {
+        "details": {
+          "name": "Vehicle TESTCASE5",
+          "phone": "0000000000",
+          "email": "",
+          "address": "Terminal 44, Hyderabad",
+          "latitude": "0",
+          "longitude": "0"
+        }
+      },
+      "Order": {
+        "details": {
+          "orderID": "TC5-1793601916",
+          "preorder_date": "2026-11-02",
+          "preorder_time": "12:15:20",
+          "advanced_order": "N",
+          "service_charge": "0",
+          "sc_tax_amount": "0",
+          "dc_tax_percentage": "0",
+          "dc_tax_amount": "0",
+          "pc_tax_amount": "0",
+          "pc_tax_percentage": "0",
+          "order_type": "D",
+          "payment_type": "COD",
+          "enable_delivery": 0,
+          "no_of_persons": "1",
+          "discount_total": "0.00",
+          "discount_type": "F",
+          "tax_total": "8.10",
+          "total": "170.10",
+          "description": "Captain order via WhatsApp \u2014 message TC5-1793601916",
+          "created_on": "2026-11-02 12:15:20",
+          "callback_url": ""
+        }
+      },
+      "OrderItem": {
+        "details": [
+          {
+            "id": "10657601",
+            "name": "Plain Dahi (Half)",
+            "item_tax": [
+              {
+                "id": "3974",
+                "name": "CGST",
+                "tax_percentage": "2.5",
+                "amount": "4.05"
+              },
+              {
+                "id": "3975",
+                "name": "SGST",
+                "tax_percentage": "2.5",
+                "amount": "4.05"
+              }
+            ],
+            "item_discount": "0.00",
+            "price": "162.00",
+            "final_price": "162.00",
+            "quantity": "1",
+            "description": "",
+            "tax_inclusive": false,
+            "gst_liability": "restaurant",
+            "variation_name": "Half",
+            "variation_id": "14364",
+            "AddonItem": {
+              "details": [
+                {
+                  "id": "94592",
+                  "name": "Coke",
+                  "group_name": "Customization",
+                  "price": "40",
+                  "group_id": 17430,
+                  "quantity": "1"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "Tax": {
+        "details": [
+          {
+            "id": "3974",
+            "title": "CGST",
+            "type": "P",
+            "price": "2.5",
+            "tax": "4.05",
+            "restaurant_liable_amt": "4.05"
+          },
+          {
+            "id": "3975",
+            "title": "SGST",
+            "type": "P",
+            "price": "2.5",
+            "tax": "4.05",
+            "restaurant_liable_amt": "4.05"
+          }
+        ]
+      }
+    },
+    "udid": "",
+    "device_type": "Web"
+  },
+  "app_key": "***",
+  "app_secret": "***",
+  "access_token": "***"
+}
+2026-11-02 12:15:21.263 | INFO     | providers.petpooja_order_provider:create_order:123 - [PetpoojaReal] create_order -> petpooja orderID  (client TC5-1793601916)
+
+=== Order IDs by test case ===
+1) Items + Tax — TC1-1793601916
+2) Item with Addons + Tax — TC2-1793601916
+3) Item with Variation + Tax — TC3-1793601916
+4) Item with Discount + Tax — TC4-1793601916
+5) Item with Addon and Variation + Tax — TC5-1793601916
+
+C:\Users\Angel\Documents\Intern_Twilight_Agent\agent>
+

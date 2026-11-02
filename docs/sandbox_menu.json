@@ -1,0 +1,5 @@
+{
+  "success": "0",
+  "message": "unable to fetch Object from s3 bucket",
+  "validation_errors": ""
+}

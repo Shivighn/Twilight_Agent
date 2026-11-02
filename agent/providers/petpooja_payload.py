@@ -15,7 +15,9 @@ staging/production provider, so switching providers only changes WHERE
 this payload is sent and which credentials go with it — never how it's
 built.
 """
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+
+from config import config
 
 # This Captain-order flow is always a restaurant-floor order, not an
 # aggregator delivery — Dine In ("D") and Cash on Delivery are the only
@@ -23,6 +25,13 @@ from datetime import datetime, timezone
 ORDER_TYPE_DINE_IN = "D"
 PAYMENT_TYPE_COD = "COD"
 DEVICE_TYPE = "Web"  # docs: "Default: Web (case sensitive)"
+
+# Confirmed via Petpooja dashboard (Menu > Taxes): GST 5% = CGST@2.5% +
+# SGST@2.5%, Forward Tax (added on top of price, not included in it).
+CGST_PERCENTAGE = 2.5
+SGST_PERCENTAGE = 2.5
+
+IST = timezone(timedelta(hours=5, minutes=30))
 
 
 def build_save_order_payload(order: dict, rest_id: str, callback_url: str = "") -> dict:
@@ -33,33 +42,84 @@ def build_save_order_payload(order: dict, rest_id: str, callback_url: str = "") 
     access_token, which the caller attaches — those are credentials, not
     order data, and differ between the dummy and real providers).
     """
-    now = datetime.now(timezone.utc)
+    now = datetime.now(IST)
+
+    # Until both are set, send no tax at all rather than an ID that doesn't
+    # exist on Petpooja's side. IDs come from the menu payload's `taxes`.
+    taxes_configured = bool(config.petpooja_cgst_tax_id and config.petpooja_sgst_tax_id)
 
     order_items = []
+    items_total = 0.0
+    discount_total = 0.0
+    total_cgst = 0.0
+    total_sgst = 0.0
     for item in order["items"]:
-        unit_price = float(item.get("price") or 0)
+        addons = item.get("addons") or []
         quantity = int(item["quantity"])
+        discount = float(item.get("item_discount") or 0)
+        # Petpooja: price/final_price are for ONE unit (price includes addons,
+        # final_price = price - item discount), while item_tax covers the
+        # whole quantity, calculated on the discounted amount.
+        unit_price = float(item.get("price") or 0) + sum(float(a["price"]) * int(a["quantity"]) for a in addons)
+        final_price = unit_price - discount
+        line_total = final_price * quantity
+        items_total += line_total
+        discount_total += discount * quantity
+
+        item_tax = []
+        if taxes_configured:
+            cgst_amount = round(line_total * CGST_PERCENTAGE / 100, 2)
+            sgst_amount = round(line_total * SGST_PERCENTAGE / 100, 2)
+            total_cgst += cgst_amount
+            total_sgst += sgst_amount
+            item_tax = [
+                {"id": config.petpooja_cgst_tax_id, "name": "CGST", "tax_percentage": f"{CGST_PERCENTAGE}", "amount": f"{cgst_amount:.2f}"},
+                {"id": config.petpooja_sgst_tax_id, "name": "SGST", "tax_percentage": f"{SGST_PERCENTAGE}", "amount": f"{sgst_amount:.2f}"},
+            ]
+
         order_items.append({
             "id": str(item["matched_item_id"]),
             "name": item["matched_item_name"],
-            "item_tax": [],  # no tax master configured for this starter catalogue (see menu_catalogue.json)
-            "item_discount": "0",
+            "item_tax": item_tax,
+            "item_discount": f"{discount:.2f}",
             "price": f"{unit_price:.2f}",
-            "final_price": f"{unit_price * quantity:.2f}",
+            "final_price": f"{final_price:.2f}",
             "quantity": str(quantity),
             "description": "",
-            # Required per the later field-reference guide, missing from
-            # the first draft: prices here exclude tax (tax_total is "0"
-            # below — no tax master configured), and this is an internal
-            # crew-meal order the restaurant itself absorbs, not a vendor.
+            # Prices here exclude tax (GST is added on top, "Forward Tax"
+            # per the Petpooja dashboard) — this is an internal crew-meal
+            # order the restaurant itself absorbs, not a vendor/aggregator.
             "tax_inclusive": False,
             "gst_liability": "restaurant",
-            "variation_name": "",
-            "variation_id": "",
-            "AddonItem": {"details": []},
+            "variation_name": item.get("variation_name", ""),
+            "variation_id": item.get("variation_id", ""),
+            "AddonItem": {"details": addons},
         })
 
-    order_total = sum(float(i["final_price"]) for i in order_items)
+    tax_total = total_cgst + total_sgst
+
+    tax_details = []
+    if taxes_configured:
+        tax_details = [
+            {
+                "id": config.petpooja_cgst_tax_id,
+                "title": "CGST",
+                "type": "P",
+                "price": f"{CGST_PERCENTAGE}",
+                "tax": f"{total_cgst:.2f}",
+                # Restaurant absorbs the tax — matches every item's
+                # gst_liability: "restaurant" above.
+                "restaurant_liable_amt": f"{total_cgst:.2f}",
+            },
+            {
+                "id": config.petpooja_sgst_tax_id,
+                "title": "SGST",
+                "type": "P",
+                "price": f"{SGST_PERCENTAGE}",
+                "tax": f"{total_sgst:.2f}",
+                "restaurant_liable_amt": f"{total_sgst:.2f}",
+            },
+        ]
 
     return {
         "orderinfo": {
@@ -102,22 +162,21 @@ def build_save_order_payload(order: dict, rest_id: str, callback_url: str = "") 
                         "payment_type": PAYMENT_TYPE_COD,
                         # 0 = third-party rider — doesn't really apply to a Dine-in
                         # order, but the field is marked required either way.
-                        "enable_delivery": "0",
+                        "enable_delivery": 0,
                         "no_of_persons": str(order.get("passenger_count") or ""),
-                        "discount_total": "0",
+                        "discount_total": f"{discount_total:.2f}",
                         "discount_type": "F",
-                        "tax_total": "0",
-                        "total": f"{order_total:.2f}",
+                        "tax_total": f"{tax_total:.2f}",
+                        "total": f"{(items_total + tax_total):.2f}",
                         "description": f"Captain order via WhatsApp — message {order['whatsapp_message_id']}",
                         "created_on": now.strftime("%Y-%m-%d %H:%M:%S"),
                         "callback_url": callback_url,
                     },
                 },
                 "OrderItem": {"details": order_items},
-                "Tax": {"details": []},
-                "Discount": {"details": []},
-            }
+                "Tax": {"details": tax_details},
+            },
+            "udid": "",
+            "device_type": DEVICE_TYPE,
         },
-        "udid": "",
-        "device_type": DEVICE_TYPE,
     }

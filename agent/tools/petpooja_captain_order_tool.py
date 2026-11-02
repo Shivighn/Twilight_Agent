@@ -14,6 +14,7 @@ from tools.base_tool import BaseTool
 from petpooja.simple_parser import try_simple_structure
 from petpooja.llm_structure_parser import structure_message
 from petpooja.menu_catalogue import load_catalogue, match_item, match_items_llm, CatalogueUnavailableError
+from petpooja.test_menu import load_test_menu, resolve_test_item
 from providers.petpooja_order_provider import get_provider
 from config import config
 from petpooja import db
@@ -110,13 +111,17 @@ class PetpoojaCaptainOrderTool(BaseTool):
         # ── Load catalogue + match items ──────────────────────────────────
         try:
             catalogue = load_catalogue()
+            test_menu = load_test_menu()
         except CatalogueUnavailableError as err:
             logger.error(f"[PetpoojaOrder] {err}")
             reply = "⚠️ Order received but the menu catalogue is unavailable right now — please enter this order manually. (Team has been notified.)"
             await self._finish_needs_review(message_id, parsed, [], f"catalogue unavailable: {err}", reply)
             return {"reply": reply}
 
-        matched_items = [match_item(item["raw_name"], catalogue) for item in parsed["items"]]
+        matched_items = [
+            (test_menu and resolve_test_item(item["raw_name"], test_menu)) or match_item(item["raw_name"], catalogue)
+            for item in parsed["items"]
+        ]
         for matched, original in zip(matched_items, parsed["items"]):
             matched["quantity"] = original["quantity"]
 
@@ -171,7 +176,12 @@ class PetpoojaCaptainOrderTool(BaseTool):
         try:
             result = await provider.create_order(order)
             order_no = await self._next_order_no()
-            item_lines = "\n".join(f"* {m['quantity']} x {m['matched_item_name']}" for m in matched_items)
+            item_lines = "\n".join(
+                f"* {m['quantity']} x {m['matched_item_name']}"
+                + "".join(f" + {a['name']}" for a in m.get("addons", []))
+                + (f" (₹{m['item_discount']:g} off)" if m.get("item_discount") else "")
+                for m in matched_items
+            )
             reply = (
                 f"✅ Order sent to kitchen\n"
                 f"Bus: {parsed['bus_number']}\n\n"
