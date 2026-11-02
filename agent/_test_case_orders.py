@@ -108,7 +108,7 @@ async def main():
             "items": [item],
         }
         if dry_run:
-            payload = build_save_order_payload(order, rest_id=config.petpooja_rest_id)
+            payload = build_save_order_payload(order, rest_id=config.petpooja_rest_id, callback_url=config.petpooja_callback_url)
             info = payload["orderinfo"]["OrderInfo"]
             print(f"\n--- {number}) {label} ---")
             print(json.dumps({
@@ -117,6 +117,8 @@ async def main():
                 "tax_total": info["Order"]["details"]["tax_total"],
                 "discount_total": info["Order"]["details"]["discount_total"],
                 "total": info["Order"]["details"]["total"],
+                "collect_cash": info["Order"]["details"]["collect_cash"],
+                "callback_url": info["Order"]["details"]["callback_url"],
             }, indent=2, ensure_ascii=False))
             continue
 

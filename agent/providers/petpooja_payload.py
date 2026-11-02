@@ -168,6 +168,8 @@ def build_save_order_payload(order: dict, rest_id: str, callback_url: str = "") 
                         "discount_type": "F",
                         "tax_total": f"{tax_total:.2f}",
                         "total": f"{(items_total + tax_total):.2f}",
+                        # Petpooja: COD orders must carry collect_cash equal to total.
+                        "collect_cash": f"{(items_total + tax_total):.2f}",
                         "description": f"Captain order via WhatsApp — message {order['whatsapp_message_id']}",
                         "created_on": now.strftime("%Y-%m-%d %H:%M:%S"),
                         "callback_url": callback_url,

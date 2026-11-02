@@ -36,6 +36,11 @@ class PetpoojaOrderProvider(ABC):
         polling them. Phase 2 will need to rethink retry-before-reconcile
         around that fact rather than this method as currently shaped."""
 
+    @abstractmethod
+    async def cancel_order(self, order_row: dict, reason: str) -> None:
+        """Tells Petpooja to cancel (Update Order Status API, status -1).
+        Raises if Petpooja refuses, e.g. the restaurant already accepted it."""
+
 
 class MockPetpoojaOrderProvider(PetpoojaOrderProvider):
     """Pure in-process dry-run — no network at all, deterministic, for unit
@@ -50,6 +55,9 @@ class MockPetpoojaOrderProvider(PetpoojaOrderProvider):
 
     async def get_order_status(self, order_row: dict) -> dict | None:
         return None
+
+    async def cancel_order(self, order_row: dict, reason: str) -> None:
+        logger.info(f"[PetpoojaMock] cancel_order (dry-run) {order_row['whatsapp_message_id']}")
 
 
 class DummyApiPetpoojaOrderProvider(PetpoojaOrderProvider):
@@ -85,6 +93,14 @@ class DummyApiPetpoojaOrderProvider(PetpoojaOrderProvider):
         # un-invent later. The dummy's /_debug/orders is for manual
         # inspection only, not meant to be relied on by application code.
         return None
+
+    async def cancel_order(self, order_row: dict, reason: str) -> None:
+        body = {"restID": self.rest_id, "orderID": "", "clientorderID": order_row["whatsapp_message_id"],
+                "cancelReason": reason, "status": "-1"}
+        async with httpx.AsyncClient(timeout=30) as client:
+            result = (await client.post(f"{self.base_url}/orderstatus", json=body)).json()
+        if result.get("success") != "1":
+            raise RuntimeError(f"Petpooja update_order_status rejected: {result.get('message')} ({result.get('errorCode')})")
 
 
 class RealPetpoojaOrderProvider(PetpoojaOrderProvider):
@@ -126,6 +142,23 @@ class RealPetpoojaOrderProvider(PetpoojaOrderProvider):
     async def get_order_status(self, order_row: dict) -> dict | None:
         # See the ABC docstring above — the real API has no such endpoint.
         return None
+
+    async def cancel_order(self, order_row: dict, reason: str) -> None:
+        body = {
+            "app_key": self.app_key,
+            "app_secret": self.app_secret,
+            "access_token": self.access_token,
+            "restID": self.rest_id,
+            "orderID": "",  # Petpooja's own order id: deprecated, pass blank
+            "clientorderID": order_row["whatsapp_message_id"],
+            "cancelReason": reason,
+            "status": "-1",
+        }
+        async with httpx.AsyncClient(timeout=30) as client:
+            result = (await client.post(config.petpooja_update_order_status_url, json=body)).json()
+        logger.info(f"[PetpoojaReal] cancel_order {order_row['whatsapp_message_id']} -> {result}")
+        if result.get("success") != "1":
+            raise RuntimeError(f"Petpooja update_order_status rejected: {result.get('message')} ({result.get('errorCode')})")
 
 
 def get_provider(provider_mode: str) -> PetpoojaOrderProvider:

@@ -41,7 +41,7 @@ Python agent (agent/)          decides which tool handles the message
    │
    ▼
 petpooja_captain_order_tool    the whole order logic:
-   1. is it "cancel N"?        → mark that order cancelled, reply
+   1. is it "cancel N"?        → cancel at Petpooja, mark cancelled, reply
    2. save the raw message     → database (stops the same message being ordered twice)
    3. read bus number + items  → regex first, Gemini only if the regex can't
    4. match items to the menu  → our menu file first, Gemini only for misspellings
@@ -81,6 +81,7 @@ Messages with no bus number (normal chat) are ignored silently.
 | `agent/providers/dummy_petpooja_api.py` | A fake Petpooja for local testing without credentials. |
 | `agent/llm/gemini_client.py` | Calls Google Gemini (paid key). |
 | `agent/llm/llm_client.py` | Single entry point the code uses for Gemini. |
+| `agent/petpooja_webhooks.py` | **Separate public server** (pm2 `petpooja-webhooks`, port 8090) for the calls Petpooja makes to us: menu push (saved to `petpooja_menu.json`), item in/out of stock, store open/closed, and order status callbacks (accepted / food ready / cancelled → `pos_status` column). Every URL contains the secret `PETPOOJA_WEBHOOK_TOKEN`. |
 | `agent/sync_petpooja_menu.py` | **Ops tool.** Downloads the menu from Petpooja and updates item IDs/prices in `menu_catalogue.json`; also prints the tax IDs. Run when switching to production or after the restaurant changes its menu. |
 
 ### Petpooja certification only (delete after production is live)
@@ -114,7 +115,9 @@ Created by the files in `migrations/` named `*petpooja*` (run in the Supabase SQ
 | `PETPOOJA_ORDER_PROVIDER` | `real` to send to Petpooja. |
 | `PETPOOJA_APP_KEY`, `PETPOOJA_APP_SECRET`, `PETPOOJA_ACCESS_TOKEN` | Petpooja credentials (sandbox now, production later). |
 | `PETPOOJA_REST_ID` | Restaurant code (menu sharing code), e.g. `js51a42pb3`. |
-| `PETPOOJA_SAVE_ORDER_URL`, `PETPOOJA_FETCH_MENU_URL` | Petpooja API addresses. Blank = staging defaults. |
+| `PETPOOJA_SAVE_ORDER_URL`, `PETPOOJA_FETCH_MENU_URL`, `PETPOOJA_UPDATE_ORDER_STATUS_URL` | Petpooja API addresses. Blank = staging defaults. |
+| `PETPOOJA_WEBHOOK_TOKEN`, `PETPOOJA_WEBHOOK_PORT` | Secret in every webhook URL, and the public port (8090). |
+| `PETPOOJA_CALLBACK_URL` | Sent with every order so Petpooja can report status: `http://88.222.245.34:8090/<token>/callback`. |
 | `PETPOOJA_CGST_TAX_ID`, `PETPOOJA_SGST_TAX_ID` | Tax IDs from the Petpooja menu (GST 5% = 2.5% + 2.5%). |
 | `PETPOOJA_TEST_MENU_FILE` | Certification only. Leave blank in production. |
 | `PETPOOJA_SUPABASE_URL`, `PETPOOJA_SUPABASE_SERVICE_ROLE_KEY` | Database for the orders table. |
@@ -136,7 +139,9 @@ Nothing in the code changes. Once Petpooja sends production details:
 
 1. **Update `.env` on the VPS** with the production values:
    `PETPOOJA_APP_KEY`, `PETPOOJA_APP_SECRET`, `PETPOOJA_ACCESS_TOKEN`, `PETPOOJA_REST_ID`,
-   and `PETPOOJA_SAVE_ORDER_URL` / `PETPOOJA_FETCH_MENU_URL` if Petpooja gives different addresses.
+   and the `PETPOOJA_*_URL` settings if Petpooja gives different production addresses.
+   In the production Petpooja Configuration page, point the webhooks at the same
+   `http://88.222.245.34:8090/<token>/...` URLs as on sandbox.
 2. **Remove** `PETPOOJA_TEST_MENU_FILE` from `.env`.
 3. **Sync the menu:** `cd agent && python sync_petpooja_menu.py` — check what it says it will
    change, then `python sync_petpooja_menu.py --write`. Put the tax IDs it prints into `.env`.
@@ -148,9 +153,10 @@ Nothing in the code changes. Once Petpooja sends production details:
 
 ## Known limits
 
-- **Cancel only updates our database.** The kitchen still sees the order. Petpooja has an
-  Update Order Status API that can cancel; not connected yet.
-- **No status updates from Petpooja** (accepted / food ready). Needs a public `callback_url`.
+- **Cancel only works before the restaurant accepts.** After that Petpooja refuses and the driver is told to call the kitchen.
+- **Status updates are only stored**, in `pos_status`. Drivers are not messaged when food is ready.
+- **Stock and store status are only stored** (`storage/petpooja_webhook_state.json`); orders are not blocked for out-of-stock items.
+- **Webhooks use plain http**, not https. If Petpooja insists on https we need a domain + certificate.
 - **No automatic retry.** If Petpooja is down, the order is marked `failed` and the driver
   is told; nothing resends it.
 - **Drivers can't order addons/variations/discounts** (only the certification test mode can).

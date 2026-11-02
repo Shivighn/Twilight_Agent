@@ -247,11 +247,9 @@ class PetpoojaCaptainOrderTool(BaseTool):
 
     @staticmethod
     async def _handle_cancel(order_no: str) -> str:
-        """Marks an order 'cancelled' in our own records — this is
-        bookkeeping only. Petpooja's real API has no remote cancel/void
-        endpoint (push-only for order creation), so the kitchen ticket
-        itself is never touched; whoever cancels must also tell kitchen
-        staff directly, since preparation may already be underway."""
+        """Cancels at Petpooja first (Update Order Status API), then marks it
+        cancelled in our records. If Petpooja refuses (e.g. the restaurant
+        already accepted it), nothing is marked and the driver is told."""
         existing = await db.query(TABLE, filters={"order_no": order_no})
         if not existing.data:
             return f"⚠️ No order found with ID {order_no}. Please check the order ID and resend."
@@ -259,6 +257,12 @@ class PetpoojaCaptainOrderTool(BaseTool):
         row = existing.data[0]
         if row.get("petpooja_status") == "cancelled":
             return f"Order id: {order_no}\n{row.get('bus_number')}\nAlready cancelled"
+
+        try:
+            await get_provider(config.petpooja_order_provider).cancel_order(row, "Cancelled by driver on WhatsApp")
+        except Exception as err:
+            logger.warning(f"[PetpoojaOrder] order_no {order_no}: cancel rejected — {err}")
+            return f"⚠️ Order id: {order_no} could not be cancelled (the kitchen may have already accepted it). Please call the kitchen."
 
         await db.update(
             TABLE,

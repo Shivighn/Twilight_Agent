@@ -75,6 +75,14 @@ class Config:
         "PETPOOJA_SAVE_ORDER_URL",
         "https://qle1yy2ydc.execute-api.ap-southeast-1.amazonaws.com/V1/save_order",
     )
+    petpooja_update_order_status_url: str = os.getenv(
+        "PETPOOJA_UPDATE_ORDER_STATUS_URL",
+        "https://qle1yy2ydc.execute-api.ap-southeast-1.amazonaws.com/V1/update_order_status",
+    )
+    # Webhooks Petpooja calls on us (agent/petpooja_webhooks.py) — every URL
+    # contains this secret so strangers can't fake order updates.
+    petpooja_webhook_token: str = os.getenv("PETPOOJA_WEBHOOK_TOKEN", "")
+    petpooja_webhook_port: int = int(os.getenv("PETPOOJA_WEBHOOK_PORT", "8090"))
     # Where Petpooja calls US back with order status updates. No public
     # endpoint exists yet (this agent isn't deployed anywhere reachable
     # from the internet) — a placeholder is fine for now, it just means
