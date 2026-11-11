@@ -1,8 +1,8 @@
 """
-Pulls the menu from Petpooja (Fetch Menu API) and updates our
-menu_catalogue.json item IDs and prices to match it, matching items by name.
-Run it whenever you switch environment (sandbox -> production) or the
-restaurant changes its menu.
+Syncs our menu_catalogue.json with the Petpooja menu: updates item IDs and
+prices (matched by name) and adds dishes that are new on Petpooja.
+Runs automatically whenever Petpooja pushes a menu (petpooja_webhooks.py);
+run it by hand to preview, or after switching environment.
 
   python sync_petpooja_menu.py                 fetch + show what would change
   python sync_petpooja_menu.py --write         fetch + save the changes
@@ -71,13 +71,94 @@ def sync(catalogue: dict, menu: dict) -> tuple[list, list, list]:
     return changes, not_found, has_variations
 
 
+DRIVER_MARKER = re.compile(r"\(d\)\s*$", re.IGNORECASE)
+
+
+def add_new_items(catalogue: dict, menu: dict) -> tuple[list, list]:
+    """Adds Petpooja dishes we don't have yet. Only drivers' dishes — the
+    restaurant marks those "(d)"; the push also carries the full restaurant
+    menu, which drivers must not order from. Returns (added, skipped)."""
+    owner = {}  # normalized name/alias -> our dish that already answers to it
+    for item in catalogue["items"]:
+        for n in [item["name"], *item.get("aliases", [])]:
+            owner.setdefault(norm(n), item["name"])
+    added, skipped = [], []
+    for m in menu["items"]:
+        if not DRIVER_MARKER.search(m["itemname"]) or str(m.get("active", "1")) != "1":
+            continue
+        key = norm(m["itemname"])
+        if key in owner:
+            if norm(owner[key]) != key:  # covered by another dish's alias, not by its own name
+                skipped.append(f"{m['itemname']} (drivers typing '{key}' already get {owner[key]})")
+            continue
+        price = float(m.get("price") or 0)
+        if m.get("variation"):
+            skipped.append(f"{m['itemname']} (has variations — driver orders can't send a variation)")
+        elif price <= 0:
+            skipped.append(f"{m['itemname']} (price is 0 on Petpooja)")
+        else:
+            catalogue["items"].append({"itemid": m["itemid"], "name": m["itemname"], "aliases": [key], "price": price})
+            added.append(f"{m['itemname']} — id {m['itemid']}, ₹{price:g}")
+        owner[key] = m["itemname"]
+    return added, skipped
+
+
+def menu_rest_id(menu: dict) -> str:
+    try:
+        return menu["restaurants"][0]["details"]["menusharingcode"]
+    except (KeyError, IndexError, TypeError):
+        return ""
+
+
+def apply_menu(menu: dict, write: bool) -> list[str]:
+    """Sync + add new dishes; returns report lines. Refuses a menu from another
+    restaurant (e.g. a sandbox push), which would overwrite production IDs."""
+    code = menu_rest_id(menu)
+    if code != config.petpooja_rest_id:
+        return [f"Skipped: menu is for restaurant '{code}', we use '{config.petpooja_rest_id}'"]
+    with open(CATALOGUE, encoding="utf-8") as f:
+        catalogue = json.load(f)
+    changes, not_found, has_variations = sync(catalogue, menu)
+    added, skipped = add_new_items(catalogue, menu)
+
+    report = [f"{len(added)} new dish(es) added:"] + [f"  {a}" for a in added]
+    report += [f"{len(changes)} price/ID update(s):"] + [f"  {c}" for c in changes]
+    if skipped:
+        report += ["Not added:"] + [f"  {s}" for s in skipped]
+    if not_found:
+        report += ["In our menu but NOT on Petpooja (drivers get 'not on the menu'):"] + [f"  {n}" for n in not_found]
+    if has_variations:
+        report += ["Have variations on Petpooja, so orders for them may be rejected:"] + [f"  {n}" for n in has_variations]
+
+    if write and (added or changes):
+        tmp = CATALOGUE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(catalogue, f, indent=2, ensure_ascii=False)
+        os.replace(tmp, CATALOGUE)  # atomic: an order never reads a half-written file
+        report.append(f"Saved {CATALOGUE}")
+    return report
+
+
 def _self_check():
-    catalogue = {"items": [{"itemid": "701", "name": "Chicken Curry (d)", "price": 395},
-                           {"itemid": "702", "name": "Gone Dish", "price": 1}]}
-    menu = {"items": [{"itemid": "9001", "itemname": "chicken curry", "price": "400.00", "variation": []}]}
+    catalogue = {"items": [{"itemid": "701", "name": "Chicken Curry (d)", "price": 395, "aliases": []},
+                           {"itemid": "702", "name": "Dal Fry (d)", "price": 275, "aliases": ["dal tadka"]},
+                           {"itemid": "703", "name": "Gone Dish", "price": 1, "aliases": []}]}
+    menu = {"items": [
+        {"itemid": "9001", "itemname": "chicken curry", "price": "400.00", "variation": []},
+        {"itemid": "9002", "itemname": "Dal Fry (d)", "price": "275", "variation": []},
+        {"itemid": "9003", "itemname": "Egg Bhurji (d)", "price": "180", "variation": [], "active": "1"},
+        {"itemid": "9004", "itemname": "Dal Tadka (d)", "price": "240", "variation": []},
+        {"itemid": "9005", "itemname": "Plain Dahi (d)", "price": "0", "variation": [{"id": "1"}]},
+        {"itemid": "9006", "itemname": "Old Dish (d)", "price": "90", "variation": [], "active": "0"},
+        {"itemid": "9007", "itemname": "Mutton Biryani", "price": "545", "variation": []},
+        {"itemid": "9008", "itemname": "Paneer Tikka (N)", "price": "345", "variation": []}]}
     changes, not_found, _ = sync(catalogue, menu)
     assert catalogue["items"][0]["itemid"] == "9001" and catalogue["items"][0]["price"] == 400.0
-    assert len(changes) == 1 and not_found == ["Gone Dish"]
+    assert len(changes) == 2 and not_found == ["Gone Dish"]
+    added, skipped = add_new_items(catalogue, menu)
+    assert [i["name"] for i in catalogue["items"][3:]] == ["Egg Bhurji (d)"], catalogue["items"][3:]
+    assert len(added) == 1 and len(skipped) == 2, skipped
+    assert "already get Dal Fry (d)" in skipped[0] and "variations" in skipped[1]
 
 
 def main():
@@ -88,30 +169,13 @@ def main():
     else:
         menu = fetch_menu()
 
-    with open(CATALOGUE, encoding="utf-8") as f:
-        catalogue = json.load(f)
-    changes, not_found, has_variations = sync(catalogue, menu)
+    print("\n".join(apply_menu(menu, write="--write" in sys.argv)))
 
-    print(f"\n{len(changes)} item(s) to update:")
-    print("\n".join(f"  {c}" for c in changes) or "  none")
-    if not_found:
-        print("\nNOT on the Petpooja menu (drivers ordering these will get 'not on the menu' "
-              "until you fix the name or remove them):")
-        print("\n".join(f"  {n}" for n in not_found))
-    if has_variations:
-        print("\nHave variations on Petpooja, so orders for them may be rejected:")
-        print("\n".join(f"  {n}" for n in has_variations))
-
-    print("\nTax IDs from this menu, put these in .env:")
+    print("\nTax IDs from this menu (should match .env):")
     for tax in menu.get("taxes", []):
         key = {"CGST": "PETPOOJA_CGST_TAX_ID", "SGST": "PETPOOJA_SGST_TAX_ID"}.get(tax["taxname"].upper(), tax["taxname"])
         print(f"  {key}={tax['taxid']}   ({tax['taxname']} {tax['tax']}%)")
-
-    if "--write" in sys.argv:
-        with open(CATALOGUE, "w", encoding="utf-8") as f:
-            json.dump(catalogue, f, indent=2, ensure_ascii=False)
-        print(f"\nSaved {CATALOGUE}")
-    else:
+    if "--write" not in sys.argv:
         print("\nNothing saved. Run again with --write to apply.")
 
 

@@ -26,6 +26,7 @@ sys.path.insert(0, HERE)
 
 from config import config
 from petpooja import db
+from sync_petpooja_menu import apply_menu
 
 TABLE = "petpooja_captain_orders"
 MENU_FILE = os.path.join(HERE, "..", "petpooja_menu.json")  # sync_petpooja_menu.py --from-file reads this
@@ -75,6 +76,12 @@ async def push_menu(token: str, request: Request):
         return JSONResponse({"success": "0", "message": "Menu sync failed"}, status_code=400)
     with open(MENU_FILE, "w", encoding="utf-8") as f:
         json.dump(menu, f, indent=2, ensure_ascii=False)
+    try:
+        # New dishes and price changes go live for drivers without anyone running the sync by hand.
+        for line in apply_menu(menu, write=True):
+            logger.info(f"[PetpoojaWebhook] menu sync: {line}")
+    except Exception as err:
+        logger.error(f"[PetpoojaWebhook] menu sync failed (menu still saved): {err}")
     return {"success": "1", "message": "Menu items are successfully listed."}
 
 
