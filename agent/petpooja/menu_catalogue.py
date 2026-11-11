@@ -29,6 +29,21 @@ _CATALOGUE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "menu
 # candidate's words must appear in what the driver typed.
 _MATCH_THRESHOLD = 1.0
 
+# What a driver means by a bare generic word (restaurant's choice). Used by
+# match_item() for the exact word, and by the Gemini prompt for variants
+# like "daal curry" or "plain dal". Values are menu names without "(d)".
+GENERIC_DEFAULTS = {
+    "chicken": "Chicken Curry",
+    "dal": "Dal Fry",
+    "roti": "Tandoori Roti",
+    "biryani": "Chicken Dum Biryani Plate",
+}
+
+
+def _bare_name(name: str) -> str:
+    """Menu name without its trailing dietary marker, e.g. "Jeera Rice (D)" -> "Jeera Rice"."""
+    return re.sub(r"\s*\([^)]*\)\s*$", "", name)
+
 
 class CatalogueUnavailableError(Exception):
     """Raised when menu_catalogue.json is missing or malformed — callers
@@ -85,7 +100,7 @@ def match_item(raw_name: str, catalogue: list[dict]) -> dict:
         # driver typing the plain dish name never exact-matches it and
         # falls through to a generic alias on a DIFFERENT item instead
         # (e.g. "rice" on "Plain Rice" silently swallowing "Jeera rice").
-        clean_name = re.sub(r"\s*\([^)]*\)\s*$", "", item["name"])
+        clean_name = _bare_name(item["name"])
         names_to_check = [clean_name, *item.get("aliases", [])]
         normalized_names = [_normalize(n) for n in names_to_check]
 
@@ -103,6 +118,10 @@ def match_item(raw_name: str, catalogue: list[dict]) -> dict:
             if len(name_words) > 1 and name_words <= raw_words:
                 cleared.append(item)
                 break
+
+    if not exact and norm_raw in GENERIC_DEFAULTS:
+        default = _normalize(GENERIC_DEFAULTS[norm_raw])
+        exact = [i for i in catalogue if _normalize(_bare_name(i["name"])) == default]
 
     if exact:
         chosen = exact[0]
@@ -186,6 +205,11 @@ Rules:
   is "unmatched" and matched_item_id is null. Never force the closest-sounding menu item onto a
   genuinely different dish just to avoid returning unmatched — but don't use "unmatched" as a shortcut
   for "I'm not 100% sure of the spelling" either.
+- HOUSE DEFAULTS — when the raw name is only one of these generic words, any spelling of it, optionally
+  with "curry", "plain" or "1 plate" (e.g. "daal", "dhal curry", "plain dal", "biriyani"), match it to the
+  listed item and do NOT call it ambiguous. If the raw name also names a specific dish or preparation
+  ("veg biryani", "palak dal", "butter roti", "chicken fried rice"), these defaults do not apply:
+{default_lines}
 - If a raw name could plausibly mean more than one distinct menu item, match_status is "ambiguous" and "candidates" lists those item ids.
 - matched_item_id must be exactly one of the ids listed in MENU above, or null.
 
@@ -256,12 +280,13 @@ async def match_items_llm(unresolved: list[dict], catalogue: list[dict]) -> list
     "Chettinadu Egg Fry" purely because that name contains "Egg" too.
     """
     menu_lines = "\n".join(
-        f'- id={item["itemid"]} name="{re.sub(r"\s*\([^)]*\)\s*$", "", item["name"])}"'
+        f'- id={item["itemid"]} name="{_bare_name(item["name"])}"'
         + (f' aka="{item["aka"]}"' if item.get("aka") else "")
         for item in catalogue
     )
     item_lines = "\n".join(f"{i + 1}. {m['raw_name']}" for i, m in enumerate(unresolved))
-    prompt = _LLM_MATCH_PROMPT.format(menu_lines=menu_lines, item_lines=item_lines)
+    default_lines = "\n".join(f'  "{word}" -> "{name}"' for word, name in GENERIC_DEFAULTS.items())
+    prompt = _LLM_MATCH_PROMPT.format(menu_lines=menu_lines, item_lines=item_lines, default_lines=default_lines)
 
     raw = await asyncio.wait_for(generate(prompt), timeout=40)
     results = _extract_json_array(raw, expected_len=len(unresolved))
