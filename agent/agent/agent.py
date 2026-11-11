@@ -42,6 +42,16 @@ async def run(file_path: str, media_type: str, message_id: str, caption: str = "
         "sender": sender,
     }
 
+    is_orders_group = (
+        config.petpooja_orders_enabled
+        and config.petpooja_orders_whatsapp_group_name
+        and chat_name == config.petpooja_orders_whatsapp_group_name
+    )
+    if is_orders_group and media_type != "text":
+        # Photos/PDFs in the drivers' group are not orders — never let them reach petty-cash extraction.
+        logger.info(f"[Agent] Ignoring {media_type} in Petpooja orders group '{chat_name}'")
+        return {"success": False, "reason": "media ignored in orders group"}
+
     if media_type == "image":
         # Images go directly to the vision model — no OCR, no tool selection needed
         tool = registry.get("extract_petty_cash")
@@ -60,11 +70,7 @@ async def run(file_path: str, media_type: str, message_id: str, caption: str = "
         # LLM-routed, so an order message can never be mis-classified as a
         # petty-cash/opening-balance command and vice versa. See
         # docs/PETPOOJA_CAPTAIN_ORDER_AUTOMATION.md section 2.
-        if (
-            config.petpooja_orders_enabled
-            and config.petpooja_orders_whatsapp_group_name
-            and chat_name == config.petpooja_orders_whatsapp_group_name
-        ):
+        if is_orders_group:
             tool = registry.get("petpooja_captain_order")
             if not tool:
                 raise ValueError("petpooja_captain_order tool is not registered")
