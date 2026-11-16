@@ -16,6 +16,7 @@ unmatched/ambiguous result if this fails (bad/slow response, timeout) —
 see petpooja_captain_order_tool.py.
 """
 import asyncio
+import difflib
 import json
 import os
 import re
@@ -34,9 +35,9 @@ _MATCH_THRESHOLD = 1.0
 # like "daal curry" or "plain dal". Values are menu names without "(d)".
 GENERIC_DEFAULTS = {
     "chicken": "Chicken Curry",
-    "dal": "Dal Fry",
+    "dal": "Dal",
     "roti": "Tandoori Roti",
-    "biryani": "Chicken Dum Biryani Plate",
+    "biryani": "Chicken Biryani",
 }
 
 
@@ -74,6 +75,24 @@ def _normalize(text: str) -> str:
     text = re.sub(r"[^a-z0-9\s]", " ", (text or "").lower())
     words = [w[:-1] if len(w) > 3 and w.endswith("s") else w for w in text.split()]
     return " ".join(words)
+
+
+_TYPO_SIMILARITY = 0.9  # "egg bhurjii" vs "egg bhurji" = 0.95; "egg curry" vs "egg fry" = 0.75
+
+
+def _typo_match(norm_raw: str, catalogue: list[dict]) -> list[dict]:
+    """A 1-2 letter typo of exactly ONE dish's name/alias -> that dish.
+    Returns [] when nothing is that close, or when two different dishes are
+    (then Gemini decides, as before)."""
+    best, best_score = {}, _TYPO_SIMILARITY
+    for item in catalogue:
+        for name in [_bare_name(item["name"]), *item.get("aliases", [])]:
+            score = difflib.SequenceMatcher(None, norm_raw, _normalize(name)).ratio()
+            if score > best_score:
+                best, best_score = {item["itemid"]: item}, score
+            elif score == best_score and best:
+                best[item["itemid"]] = item
+    return list(best.values()) if len(best) == 1 else []
 
 
 def match_item(raw_name: str, catalogue: list[dict]) -> dict:
@@ -122,6 +141,9 @@ def match_item(raw_name: str, catalogue: list[dict]) -> dict:
     if not exact and norm_raw in GENERIC_DEFAULTS:
         default = _normalize(GENERIC_DEFAULTS[norm_raw])
         exact = [i for i in catalogue if _normalize(_bare_name(i["name"])) == default]
+
+    if not exact and not cleared:
+        exact = _typo_match(norm_raw, catalogue)
 
     if exact:
         chosen = exact[0]

@@ -26,8 +26,15 @@ SAVED_MENU = os.path.join(HERE, "..", "petpooja_menu.json")
 
 
 def norm(name: str) -> str:
-    """'Chicken Curry (d)' and 'chicken  curry' compare equal."""
+    """'Chicken Curry (d)' and 'chicken  curry' compare equal (used for what drivers type)."""
     name = re.sub(r"\s*\([^)]*\)\s*$", "", name or "")
+    return re.sub(r"\s+", " ", name).strip().lower()
+
+
+def full_key(name: str) -> str:
+    """Keeps the suffix: 'Veg Biryani (D)' and 'Veg Biryani' are different Petpooja dishes.
+    'Panner Curry(D)' and 'Panner Curry (d)' are the same."""
+    name = re.sub(r"\s*\(\s*", " (", re.sub(r"\s*\)", ")", name or ""))
     return re.sub(r"\s+", " ", name).strip().lower()
 
 
@@ -54,10 +61,10 @@ def fetch_menu() -> dict:
 
 def sync(catalogue: dict, menu: dict) -> tuple[list, list, list]:
     """Updates catalogue items in place. Returns (changes, not_found, has_variations)."""
-    by_name = {norm(i["itemname"]): i for i in menu["items"]}
+    by_name = {full_key(i["itemname"]): i for i in menu["items"]}
     changes, not_found, has_variations = [], [], []
     for item in catalogue["items"]:
-        match = by_name.get(norm(item["name"]))
+        match = by_name.get(full_key(item["name"]))
         if match is None:
             not_found.append(item["name"])
             continue
@@ -78,18 +85,21 @@ def add_new_items(catalogue: dict, menu: dict) -> tuple[list, list]:
     """Adds Petpooja dishes we don't have yet. Only drivers' dishes — the
     restaurant marks those "(d)"; the push also carries the full restaurant
     menu, which drivers must not order from. Returns (added, skipped)."""
-    owner = {}  # normalized name/alias -> our dish that already answers to it
+    have = {full_key(item["name"]) for item in catalogue["items"]}
+    owner = {}  # what drivers type -> our driver dish that already answers to it
     for item in catalogue["items"]:
-        for n in [item["name"], *item.get("aliases", [])]:
-            owner.setdefault(norm(n), item["name"])
+        if DRIVER_MARKER.search(item["name"]):
+            for n in [item["name"], *item.get("aliases", [])]:
+                owner.setdefault(norm(n), item["name"])
     added, skipped = [], []
     for m in menu["items"]:
         if not DRIVER_MARKER.search(m["itemname"]) or str(m.get("active", "1")) != "1":
             continue
+        if full_key(m["itemname"]) in have:
+            continue
         key = norm(m["itemname"])
         if key in owner:
-            if norm(owner[key]) != key:  # covered by another dish's alias, not by its own name
-                skipped.append(f"{m['itemname']} (drivers typing '{key}' already get {owner[key]})")
+            skipped.append(f"{m['itemname']} (drivers typing '{key}' already get {owner[key]})")
             continue
         price = float(m.get("price") or 0)
         if m.get("variation"):
@@ -100,6 +110,7 @@ def add_new_items(catalogue: dict, menu: dict) -> tuple[list, list]:
             catalogue["items"].append({"itemid": m["itemid"], "name": m["itemname"], "aliases": [key], "price": price})
             added.append(f"{m['itemname']} — id {m['itemid']}, ₹{price:g}")
         owner[key] = m["itemname"]
+        have.add(full_key(m["itemname"]))
     return added, skipped
 
 
@@ -143,21 +154,27 @@ def _self_check():
     catalogue = {"items": [{"itemid": "701", "name": "Chicken Curry (d)", "price": 395, "aliases": []},
                            {"itemid": "702", "name": "Dal Fry (d)", "price": 275, "aliases": ["dal tadka"]},
                            {"itemid": "703", "name": "Gone Dish", "price": 1, "aliases": []}]}
+    catalogue["items"].append({"itemid": "704", "name": "Egg Fried Rice", "price": 295, "aliases": []})
     menu = {"items": [
-        {"itemid": "9001", "itemname": "chicken curry", "price": "400.00", "variation": []},
+        {"itemid": "9000", "itemname": "Chicken Curry", "price": "450.00", "variation": []},
+        {"itemid": "9001", "itemname": "Chicken  Curry (D)", "price": "400.00", "variation": []},
         {"itemid": "9002", "itemname": "Dal Fry (d)", "price": "275", "variation": []},
         {"itemid": "9003", "itemname": "Egg Bhurji (d)", "price": "180", "variation": [], "active": "1"},
         {"itemid": "9004", "itemname": "Dal Tadka (d)", "price": "240", "variation": []},
         {"itemid": "9005", "itemname": "Plain Dahi (d)", "price": "0", "variation": [{"id": "1"}]},
         {"itemid": "9006", "itemname": "Old Dish (d)", "price": "90", "variation": [], "active": "0"},
         {"itemid": "9007", "itemname": "Mutton Biryani", "price": "545", "variation": []},
-        {"itemid": "9008", "itemname": "Paneer Tikka (N)", "price": "345", "variation": []}]}
+        {"itemid": "9008", "itemname": "Paneer Tikka (N)", "price": "345", "variation": []},
+        {"itemid": "9009", "itemname": "Egg Fried Rice", "price": "295", "variation": []},
+        {"itemid": "9010", "itemname": "Egg Fried Rice (d)", "price": "245", "variation": []}]}
     changes, not_found, _ = sync(catalogue, menu)
+    # the driver dish keeps the driver ID, not the same-named restaurant dish
     assert catalogue["items"][0]["itemid"] == "9001" and catalogue["items"][0]["price"] == 400.0
-    assert len(changes) == 2 and not_found == ["Gone Dish"]
+    assert catalogue["items"][3]["itemid"] == "9009"
+    assert len(changes) == 3 and not_found == ["Gone Dish"], (changes, not_found)
     added, skipped = add_new_items(catalogue, menu)
-    assert [i["name"] for i in catalogue["items"][3:]] == ["Egg Bhurji (d)"], catalogue["items"][3:]
-    assert len(added) == 1 and len(skipped) == 2, skipped
+    assert [i["name"] for i in catalogue["items"][4:]] == ["Egg Bhurji (d)", "Egg Fried Rice (d)"], catalogue["items"][4:]
+    assert len(added) == 2 and len(skipped) == 2, skipped
     assert "already get Dal Fry (d)" in skipped[0] and "variations" in skipped[1]
 
 
