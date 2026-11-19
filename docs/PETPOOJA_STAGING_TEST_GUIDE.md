@@ -76,7 +76,7 @@ Use the same curl approach we used before (no WhatsApp needed to test this part)
 `cmd.exe` and run, changing `message_id` each time you retest:
 
 ```cmd
-curl -X POST http://127.0.0.1:8000/process -H "Content-Type: application/json" -d "{\"media_type\":\"text\",\"message_id\":\"staging-test-1\",\"caption\":\"AP39UX7896, 2 people, 1 Chicken Curry\",\"chat_name\":\"Agent Test\",\"sender\":\"919876500000@s.whatsapp.net\"}"
+curl -X POST http://127.0.0.1:8000/process -H "Content-Type: application/json" -d "{\"media_type\":\"text\",\"message_id\":\"staging-test-1\",\"caption\":\"AP39UX7896, 2 people, 1 Chicken Curry\",\"chat_name\":\"Agent Testing group\",\"sender\":\"919876500000@s.whatsapp.net\"}"
 ```
 
 ## Step 6 — Check if it actually worked

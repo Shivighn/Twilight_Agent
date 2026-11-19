@@ -12,6 +12,7 @@ const { startT44BusesScheduler } = require('./t44Buses/scheduler');
 const { startTodayOccupancyScheduler } = require('./todayOccupancy/scheduler');
 const { startTrugoReportScheduler } = require('./trugoReport/scheduler');
 const { startOpsOccupancyScheduler } = require('./opsOccupancy/scheduler');
+const { startComplianceDocsScheduler } = require('./complianceDocs/scheduler');
 const logger = require('./utils/logger');
 const config = require('./config');
 
@@ -64,6 +65,7 @@ startT44BusesScheduler();
 startTodayOccupancyScheduler();
 startTrugoReportScheduler();
 startOpsOccupancyScheduler();
+startComplianceDocsScheduler();
 
 process.on('SIGINT', () => {
   logger.info('Shutting down...');

@@ -76,14 +76,14 @@ const config = {
     apiBaseUrl: process.env.TERMINAL44_API_BASE_URL || 'https://be.fleetzen.co.in',
     // Target WhatsApp group for the CSV document. Blank = agent logs a
     // warning and skips sending (never guesses a chat to post into).
-    whatsappGroupId: process.env.TERMINAL44_WHATSAPP_GROUP_ID || 'Agent Test',
+    whatsappGroupId: process.env.TERMINAL44_WHATSAPP_GROUP_ID || 'Agent Testing group',
     // Same report, filtered to the Flix operator instead of IntrCity, sent
     // to its own group with a snapshot image of the CSV. Own enable flag so
     // it can be switched on/off independently. Off by default.
     flix: {
       enabled: (process.env.TERMINAL44_FLIX_ENABLED || 'false').toLowerCase() === 'true',
       runTime: process.env.TERMINAL44_FLIX_RUN_TIME || '02:35', // HH:mm, interpreted in `timezone`
-      whatsappGroupId: process.env.TERMINAL44_FLIX_WHATSAPP_GROUP_ID || 'Agent Test',
+      whatsappGroupId: process.env.TERMINAL44_FLIX_WHATSAPP_GROUP_ID || 'Agent Testing group',
     },
   },
   // MG Fuel Savings daily status post. Off by default, same safety rule as
@@ -104,7 +104,7 @@ const config = {
     },
     // Target WhatsApp group for the daily status message. Blank = agent
     // logs a warning and skips sending (never guesses a chat to post into).
-    whatsappGroupId: process.env.MG_FUEL_SAVINGS_WHATSAPP_GROUP_ID || 'Agent Test',
+    whatsappGroupId: process.env.MG_FUEL_SAVINGS_WHATSAPP_GROUP_ID || 'Agent Testing group',
     // Real phone numbers (country code + number, no "+", spaces or dashes)
     // — messageBuilder.js turns these into real WhatsApp @mentions on both
     // messages. Anil/Uday reuse the same contacts already configured for
@@ -129,7 +129,7 @@ const config = {
     runTime: process.env.INVESTOR_REPORT_RUN_TIME || '14:00', // HH:mm Monday, interpreted in `timezone`
     supabaseUrl: process.env.INVESTOR_SUPABASE_URL || '',
     supabaseServiceRoleKey: process.env.INVESTOR_SUPABASE_SERVICE_ROLE_KEY || '',
-    whatsappGroupId: process.env.INVESTOR_REPORT_WHATSAPP_GROUP_ID || 'Agent Test',
+    whatsappGroupId: process.env.INVESTOR_REPORT_WHATSAPP_GROUP_ID || 'Agent Testing group',
   },
   // T44 daily sales post — Petpooja billing dashboard has no API-key auth
   // for this account, so this reuses a real logged-in browser session
@@ -141,7 +141,7 @@ const config = {
     runTime: process.env.T44_SALES_RUN_TIME || '09:00', // HH:mm, interpreted in `timezone`
     cookie: process.env.PETPOOJA_COOKIE || '',
     restaurantIds: process.env.PETPOOJA_RESTAURANT_IDS || '457540,462523',
-    whatsappGroupId: process.env.T44_SALES_WHATSAPP_GROUP_ID || 'Agent Test',
+    whatsappGroupId: process.env.T44_SALES_WHATSAPP_GROUP_ID || 'Agent Testing group',
   },
   // T44 bus-bay report — calls a wrapping SQL function
   // (public.t44_bus_bay_report(p_from, p_to)) via RPC on the SAME FleetZen
@@ -151,7 +151,7 @@ const config = {
     enabled: (process.env.T44_BUSES_ENABLED || 'false').toLowerCase() === 'true',
     timezone: 'Asia/Kolkata',
     runTime: process.env.T44_BUSES_RUN_TIME || '05:00', // HH:mm, interpreted in `timezone`
-    whatsappGroupId: process.env.T44_BUSES_WHATSAPP_GROUP_ID || 'Agent Test',
+    whatsappGroupId: process.env.T44_BUSES_WHATSAPP_GROUP_ID || 'Agent Testing group',
   },
   // Daily occupancy/ASP report — builds scripts/"todaysbuses expectancy.txt"
   // automatically (missedBusesUrl for the bus numbers, then a Supabase RPC
@@ -164,7 +164,7 @@ const config = {
     timezone: 'Asia/Kolkata',
     runTime: process.env.TODAY_OCCUPANCY_RUN_TIME || '18:00', // HH:mm, interpreted in `timezone`
     pythonBin: process.env.TODAY_OCCUPANCY_PYTHON_BIN || 'python3',
-    whatsappGroupId: process.env.TODAY_OCCUPANCY_WHATSAPP_GROUP_ID || 'Agent Test',
+    whatsappGroupId: process.env.TODAY_OCCUPANCY_WHATSAPP_GROUP_ID || 'Agent Testing group',
     // The admin app's endpoint for which bus numbers to look up. "localhost"
     // only works if that admin app runs on the SAME machine as this
     // gateway process — true today (local testing); re-check this once
@@ -183,7 +183,7 @@ const config = {
     // cron day-of-week (0=Sun..6=Sat). Default 1 = Monday. Override to test
     // on another day without editing scheduler.js — set back to 1 for real use.
     dayOfWeek: process.env.TRUGO_REPORT_DAY_OF_WEEK || '1',
-    whatsappGroupId: process.env.TRUGO_REPORT_WHATSAPP_GROUP_ID || 'Agent Test',
+    whatsappGroupId: process.env.TRUGO_REPORT_WHATSAPP_GROUP_ID || 'Agent Testing group',
   },
   // Daily Flix/IntrCity/Zing-only Redbus occupancy snapshot — runs the
   // existing opsOccupancy.py (repo root, untouched) as a child process and
@@ -194,7 +194,42 @@ const config = {
     timezone: 'Asia/Kolkata',
     runTime: process.env.OPS_OCCUPANCY_RUN_TIME || '12:40', // HH:mm, interpreted in `timezone`
     pythonBin: process.env.OPS_OCCUPANCY_PYTHON_BIN || 'python3',
-    whatsappGroupId: process.env.OPS_OCCUPANCY_WHATSAPP_GROUP_ID || 'Agent Test',
+    whatsappGroupId: process.env.OPS_OCCUPANCY_WHATSAPP_GROUP_ID || 'Agent Testing group',
+  },
+  // Compliance document expiry reminders (src/complianceDocs/). Reads the
+  // main Supabase project (SUPABASE_URL) — table/column names via env.
+  complianceDocs: {
+    enabled: (process.env.COMPLIANCE_DOCS_ENABLED || 'false').toLowerCase() === 'true',
+    timezone: 'Asia/Kolkata',
+    table: process.env.COMPLIANCE_TABLE || 'compliance_documents',
+    vehicleColumn: process.env.COMPLIANCE_VEHICLE_COLUMN || 'vehicle_number',
+    docTypeColumn: process.env.COMPLIANCE_DOCTYPE_COLUMN || 'document_type',
+    expiryColumn: process.env.COMPLIANCE_EXPIRY_COLUMN || 'expiry_date',
+    firstReminderDays: parseInt(process.env.COMPLIANCE_FIRST_REMINDER_DAYS || '10', 10),
+    // Expired longer ago than this is treated as an old/retired record, not nagged hourly.
+    expiredLookbackDays: parseInt(process.env.COMPLIANCE_EXPIRED_LOOKBACK_DAYS || '30', 10),
+    // Vehicles in these statuses (vehicles table) get no reminders at all.
+    vehiclesTable: process.env.COMPLIANCE_VEHICLES_TABLE || 'vehicles',
+    vehiclesPlateColumn: 'vehicle_number',
+    vehiclesStatusColumn: 'status',
+    excludeStatuses: (process.env.COMPLIANCE_EXCLUDE_STATUSES || 'Accident').split(',').map((s) => s.trim()).filter(Boolean),
+    // HH:mm IST — DMs + Ops group + "expires today" to Hustlers.
+    dailyTime: process.env.COMPLIANCE_DAILY_TIME || '10:00',
+    // HH:mm IST — Hustlers again for documents expiring TODAY that are still not renewed.
+    eveningTime: process.env.COMPLIANCE_EVENING_TIME || '18:00',
+    // Expired -> Hustlers. Default: every 2 hours, 9 AM..9 PM (9, 11, 1, 3, 5, 7, 9).
+    // Testing: "*/2 * * * *" = every 2 minutes. (COMPLIANCE_HOURLY_CRON = old name, still read.)
+    expiredCron: process.env.COMPLIANCE_EXPIRED_CRON || process.env.COMPLIANCE_HOURLY_CRON || '0 9-21/2 * * *',
+    contacts: {
+      uday: process.env.UDAY_WHATSAPP_ID || '',
+      balaji: process.env.BALAJI_WHATSAPP_ID || '',
+      siva: process.env.SIVA_WHATSAPP_ID || '',
+    },
+    opsGroup: process.env.COMPLIANCE_OPS_GROUP || 'Twilight Ops',
+    hustlersGroup: process.env.COMPLIANCE_HUSTLERS_GROUP || 'Hustlers',
+    // While set, EVERYTHING (DMs too) goes to this group, labelled. Set it
+    // to empty in .env (COMPLIANCE_TEST_GROUP=) to send for real.
+    testGroup: process.env.COMPLIANCE_TEST_GROUP !== undefined ? process.env.COMPLIANCE_TEST_GROUP : 'Agent Testing group',
   },
 };
 

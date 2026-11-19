@@ -49,7 +49,7 @@ participant field because the chat JID *is* the sender).
 
 - Skips the bot's own replies (`ownReplyIds` set / zero-width-space marker).
 - `isMonitored(chatName)` — only groups listed in `WA_MONITORED_CHATS` get through at
-  all. If "Agent Test" (or whatever `PETPOOJA_ORDERS_WHATSAPP_GROUP_NAME` is set to)
+  all. If "Agent Testing group" (or whatever `PETPOOJA_ORDERS_WHATSAPP_GROUP_NAME` is set to)
   isn't in that list, the message is silently dropped **before it ever reaches the
   agent** — this is the single most common "why isn't anything happening" cause.
 - For `message.type === 'chat'` (plain text), it does:
