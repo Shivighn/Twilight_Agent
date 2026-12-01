@@ -215,11 +215,14 @@ const config = {
     excludeStatuses: (process.env.COMPLIANCE_EXCLUDE_STATUSES || 'Accident').split(',').map((s) => s.trim()).filter(Boolean),
     // HH:mm IST — DMs + Ops group + "expires today" to Hustlers.
     dailyTime: process.env.COMPLIANCE_DAILY_TIME || '10:00',
-    // HH:mm IST — Hustlers again for documents expiring TODAY that are still not renewed.
-    eveningTime: process.env.COMPLIANCE_EVENING_TIME || '18:00',
+    // HH:mm IST — Hustlers, documents expiring TODAY that are still not renewed.
+    eveningTime: process.env.COMPLIANCE_EVENING_TIME || '17:00',
     // Expired -> Hustlers. Default: every 2 hours, 9 AM..9 PM (9, 11, 1, 3, 5, 7, 9).
     // Testing: "*/2 * * * *" = every 2 minutes. (COMPLIANCE_HOURLY_CRON = old name, still read.)
     expiredCron: process.env.COMPLIANCE_EXPIRED_CRON || process.env.COMPLIANCE_HOURLY_CRON || '0 9-21/2 * * *',
+    // Personal DMs are OFF: WhatsApp kept showing them as "Waiting for this
+    // message". Everything goes to the Ops group with @tags instead.
+    sendDms: (process.env.COMPLIANCE_SEND_DMS || 'false').toLowerCase() === 'true',
     contacts: {
       uday: process.env.UDAY_WHATSAPP_ID || '',
       balaji: process.env.BALAJI_WHATSAPP_ID || '',

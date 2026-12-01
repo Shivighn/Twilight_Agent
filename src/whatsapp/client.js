@@ -4,7 +4,10 @@ const {
   DisconnectReason,
   downloadMediaMessage,
   fetchLatestBaileysVersion,
+  BufferJSON,
 } = require('@whiskeysockets/baileys');
+const fs = require('fs');
+const path = require('path');
 const qrcode = require('qrcode-terminal');
 const pino = require('pino');
 const logger = require('../utils/logger');
@@ -25,6 +28,51 @@ let currentSock = null;
 
 // group jid → subject, so we don't refetch metadata on every message
 const groupNames = new Map();
+
+// ---- sent-message store (for WhatsApp retry requests) -----------------------
+// When a recipient's phone can't decrypt a message we sent (new device, keys
+// changed after a relink...), it shows "Waiting for this message" and asks us
+// to RESEND it. Baileys can only do that through the `getMessage` callback,
+// which needs the original message — without this store those messages stay
+// stuck on "Waiting for this message" forever. Kept on disk (last 2000) so a
+// gateway restart doesn't lose them.
+const SENT_STORE_FILE = path.join(process.env.STORAGE_DIR || './storage', 'wa_sent_messages.json');
+const SENT_STORE_MAX = 2000;
+const sentMessages = new Map(); // message id -> message content
+let sentStoreTimer = null;
+
+try {
+  const saved = JSON.parse(fs.readFileSync(SENT_STORE_FILE, 'utf8'), BufferJSON.reviver);
+  for (const [id, message] of saved) sentMessages.set(id, message);
+} catch {
+  // no store yet
+}
+
+function persistSentStore() {
+  clearTimeout(sentStoreTimer);
+  sentStoreTimer = setTimeout(() => {
+    try {
+      fs.mkdirSync(path.dirname(SENT_STORE_FILE), { recursive: true });
+      fs.writeFileSync(SENT_STORE_FILE, JSON.stringify([...sentMessages], BufferJSON.replacer));
+    } catch (err) {
+      logger.warn(`[WA] Could not save sent-message store: ${err.message}`);
+    }
+  }, 2000);
+}
+
+function rememberSent(sent) {
+  const id = sent?.key?.id;
+  if (!id || !sent.message) return;
+  sentMessages.set(id, sent.message);
+  while (sentMessages.size > SENT_STORE_MAX) sentMessages.delete(sentMessages.keys().next().value);
+  persistSentStore();
+}
+
+async function getMessage(key) {
+  const message = sentMessages.get(key.id);
+  if (message) logger.info(`[WA] Re-sending message ${key.id} on recipient's retry request`);
+  return message;
+}
 
 async function resolveChatName(jid) {
   if (!jid.endsWith('@g.us')) return jid.split('@')[0];
@@ -146,7 +194,15 @@ async function startWhatsApp(onMessage) {
     logger: waLogger,
     syncFullHistory: false,
     markOnlineOnConnect: false,
+    getMessage, // lets Baileys resend a message a recipient couldn't decrypt
   });
+  // Record everything this socket sends (reports, replies, reminders) so it can be resent on request.
+  const rawSend = sock.sendMessage.bind(sock);
+  sock.sendMessage = async (...args) => {
+    const sent = await rawSend(...args);
+    rememberSent(sent);
+    return sent;
+  };
   currentSock = sock;
 
   sock.ev.on('creds.update', saveCreds);

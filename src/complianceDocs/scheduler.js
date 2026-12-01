@@ -22,8 +22,8 @@ function startComplianceDocsScheduler() {
   }
 
   const jobs = [
-    ['Daily DMs/Ops/Hustlers', cronAt(c.dailyTime), runDaily],
-    ['Expiry-day evening Hustlers', cronAt(c.eveningTime), runEvening],
+    ['Daily DMs/Ops', cronAt(c.dailyTime), runDaily],
+    ['Expiry-day 5 PM Hustlers', cronAt(c.eveningTime), runEvening],
     ['Expired Hustlers', c.expiredCron, runExpired],
     ['Retry queue', '*/5 * * * *', retryTick],
   ];

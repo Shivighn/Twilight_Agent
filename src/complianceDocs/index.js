@@ -4,7 +4,7 @@
  *   10..4 days left  -> personal DM to Uday + Balaji          (10 AM)
  *    3..2 days left  -> personal DM to Uday + Balaji + Siva   (10 AM)
  *       1 day left   -> same 3 DMs + Twilight Ops group       (10 AM)
- *   expires today    -> Hustlers group                         (10 AM + 6 PM)
+ *   expires today    -> Twilight Ops group (10 AM) + Hustlers group (5 PM)
  *   already expired  -> Hustlers group, every 2 hours 9 AM-9 PM
  *
  * Every scheduled run is first written to a queue on disk (pending.js), then
@@ -160,7 +160,8 @@ async function deliver(msg) {
     jid = await groupJid(msg.target.group);
   }
 
-  const result = jid ? await sendToChat(jid, { text }) : { success: false, error: 'chat_not_found' };
+  const content = msg.mentions?.length ? { text, mentions: msg.mentions } : { text };
+  const result = jid ? await sendToChat(jid, content) : { success: false, error: 'chat_not_found' };
   if (result.success) {
     logger.info(`${TAG} Delivered to ${msg.label}`);
     return 'sent';
@@ -172,9 +173,9 @@ async function deliver(msg) {
 // ---- what each run sends ---------------------------------------------------
 
 const RUN_TYPES = {
-  // 10 AM: DMs (10..1 days) + Ops (tomorrow) + Hustlers (expires today)
+  // 10 AM: DMs (10..1 days) + Ops (expiring today or tomorrow)
   daily: { validFor: (today) => endOfIstDay(today), replace: false },
-  // 6 PM: Hustlers again for documents expiring today and STILL not renewed
+  // 5 PM: Hustlers, documents expiring today and STILL not renewed
   evening: { validFor: (today) => endOfIstDay(today), replace: false },
   // every 2 hours: Hustlers, already-expired documents. A newer one replaces an undelivered older one.
   expired: { validFor: () => Date.now() + 2 * HOUR_MS, replace: true },
@@ -186,7 +187,7 @@ function buildMessages(type, docs) {
   const hustlers = (id, list) => ({ id, label: c.hustlersGroup, target: { type: 'group', group: c.hustlersGroup }, text: buildHustlersMessage(list) });
   const out = [];
 
-  if (type === 'daily') {
+  if (type === 'daily' && c.sendDms) {
     const people = [
       { id: 'uday', name: 'Uday', maxDays: c.firstReminderDays },
       { id: 'balaji', name: 'Balaji', maxDays: c.firstReminderDays },
@@ -196,10 +197,25 @@ function buildMessages(type, docs) {
       const mine = docs.filter((d) => d.daysLeft >= 1 && d.daysLeft <= p.maxDays);
       if (mine.length) out.push({ id: p.id, label: `${p.name} (DM)`, target: { type: 'dm', number: c.contacts[p.id] }, text: buildPersonalMessage(p.name, mine) });
     }
-    const tomorrow = docs.filter((d) => d.daysLeft === 1);
-    if (tomorrow.length) out.push({ id: 'ops', label: c.opsGroup, target: { type: 'group', group: c.opsGroup }, text: buildOpsMessage(tomorrow) });
   }
-  if (type === 'daily' || type === 'evening') {
+  if (type === 'daily') {
+    // One Twilight Ops team message for everything due in the next 10 days
+    // (today included), tagging Uday + Balaji, and Siva too when anything is
+    // due within 3 days. Replaces the DMs, which WhatsApp kept failing to deliver.
+    const upcoming = docs.filter((d) => d.daysLeft >= 0 && d.daysLeft <= c.firstReminderDays);
+    if (upcoming.length) {
+      const people = ['uday', 'balaji', ...(upcoming.some((d) => d.daysLeft <= 3) ? ['siva'] : [])];
+      const tags = people.map((p) => String(c.contacts[p] || '').replace(/\D/g, '')).filter(Boolean);
+      out.push({
+        id: 'ops',
+        label: c.opsGroup,
+        target: { type: 'group', group: c.opsGroup },
+        text: `${buildOpsMessage(upcoming)}\n\n${tags.map((n) => `@${n}`).join(' ')}`.trim(),
+        mentions: tags.map((n) => `${n}@s.whatsapp.net`),
+      });
+    }
+  }
+  if (type === 'evening') {
     const today0 = docs.filter((d) => d.daysLeft === 0);
     if (today0.length) out.push(hustlers('hustlers-today', today0));
   }
