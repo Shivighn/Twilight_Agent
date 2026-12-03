@@ -1,0 +1,21 @@
+{
+  "name": "bus-expectancy-agent",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dataset": "ts-node --transpile-only src/1-dataset.ts",
+    "agent": "ts-node --transpile-only src/2-agent.ts",
+    "run": "ts-node --transpile-only src/run.ts",
+    "daily": "npm run dataset && npm run run"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}

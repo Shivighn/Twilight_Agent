@@ -1,0 +1,821 @@
+TS15Z0251
+AP39WB2544
+TG07Y2867
+PY01DF9936
+KA57F3912
+AP39WW2849
+NL07B0500
+TS09Z7910
+KA57F4237
+KA57F1619
+AP39WS9697
+KA57F2491
+KA38F1085
+KA57F1635
+NL07B0852
+NL07B0854
+MH12YB4444
+GA03AV6777
+AP39WT3992
+AP40Z0588
+KA57F3939
+TS09Z8108
+AR01T1701
+AP39WU1441
+NL02B3025
+TS08UL2488
+AP39WV6009
+AP39WD2366
+KA59A8888
+TS09Z8106
+AR01V3888
+AP39WQ7898
+AR20B0959
+TS07UM1388
+TS09Z7994
+AR01T6789
+NL01B3169
+AR20A3555
+AS02EC3434
+AS16AC6023
+AP39UJ6777
+AP39WA8716
+TS09Z7877
+AR20C2786
+NL01B3787
+AP39WR3223
+TG08X5186
+TG09U2222
+TG09U5566
+AP39WS9927
+AP39WU3375
+KA51AM7299
+TG09U2828
+KA51AM0554
+KA51AM9495
+AP39WQ3164
+TS09Z7920
+KA01AT7635
+KA01AT6905
+AP39WT2844
+KA51AN1717
+OD18P5577
+TG12T2171
+KA51AM0608
+KA57F3886
+AR01U5960
+AP39UX7897
+AP39WK9400
+KA57F6685
+TG13T7797
+KA51AN1904
+AP39WS8687
+KA01AT9053
+MP41ZK9229
+AP39WQ3322
+NL01B3722
+TS09Z7909
+AP39WW6116
+NL01B3830
+KA57F3885
+GA03V7777
+KA04AE2000
+KA57F5382
+AP39VD6283
+KA51AM9594
+KA01AT9051
+KA57F4144
+KA01AQ7948
+KA51AM6777
+TS08UM1602
+AP39WW3637
+TG09U3839
+AP39WU7665
+KA57F3883
+KA51AK7788
+KA51AM9897
+AP39WW4869
+KA43B6777
+KA57F3895
+AP39WQ2286
+KA57F6668
+TS12UE3607
+BR06PH3988
+NL01B3185
+KA01AT9113
+KA38F1333
+AP39WX3556
+KA51AN3482
+AP39WX4155
+KA51AM5678
+AP39WR3855
+TS08UL2788
+KA03AM6581
+KA51AM9633
+AP39WQ3834
+KA01AQ7951
+KA57F5381
+KA57F6389
+AP02Z0580
+PY04B0412
+TS09Z7884
+KA01AT9112
+AP39WU5402
+KA38F1339
+KA51AN3481
+KA51AN5164
+MH12YB4545
+
+
+
+
+
+
+
+
+
+
+
+-----------------------------------------------------------------
+
+
+our new model saying these buses are likely accepted
+TG09T3344, TG09T3434, TG09U3299, TG09U3929
+AP39WT2655
+AR01W1212, AR01Y3322, NL02B6499
+AP07TE0444, AP07TG0444, NL01B7929
+NL01B5877
+AP39WU1657
+AP39TK6777, AP39TK7777, GA03AV6777, GA03AV7777, GA03V6777, KA43B7777, KA51AM7777
+TN12BU9041
+AR20B5055, AR20C5055, AR20C5550, AR20D5550
+AP39WD2366, AP39WD2666
+HP10ZH7690, MP10ZH7179, MP10ZH7197
+AR04C1677, AR04C1688
+AS01SC1179
+NL07B6336
+CG10BT0999
+AP39WX9696, AR20C6777
+AP39TF8695, AP39TF8696, AR02A5999, MP41ZN8172
+KA51AM6789
+PY05AB9249
+AP39WU7398
+KA51AM8318
+NL01B3287
+TG09U3663
+AP39WS7877
+AP39WT6644
+AP39WC2588
+MH12YB4444
+AP39WA8714
+NL01B3169
+AR20B0959
+KA03AM6577
+KA51AN1239
+KA51AM9755
+NL02B4666
+AP39WW6760
+AP39UL5614
+AP39WU7385
+AP39WT3992
+KA01AT6615
+KA38F1340
+TS09Z8074
+AP39WQ3176
+AP39TF8696
+AP39WX6161
+KA51AM0556
+BR06PH3990
+NL01B2934
+KA57F4050
+NL01B7786
+AP39WX6464
+KA01AV1471
+KA51AM2345
+AP39WX0345
+MP09BJ6299
+TS07UM0485
+KA51AN3486
+MP07ZS3222
+TS09Z8079
+MP07ZS2322
+AP39Z0605
+TS12UE3607
+TS12UE3608
+KA57F6686
+KA04AE1998
+
+
+=================================================================
+COMPARISON: T44 Today's Expectancy (top list, 127 buses) vs new model, 2 Dec 2026
+=================================================================
+Note: the second list above is NOT "likely to come". It is the new model's Driver call list
+(buses that stopped coming). The new model's expected list = buses it gives 50% or more chance tonight.
+
+T44 list: 127 buses | New model expected (>=50%): 82 buses | In both: 70
+New model's expected total tonight: about 96 buses (range 83-109)
+
+-----------------------------------------------------------------
+A) In T44 list but MISSING in new model (57 buses) - model thinks they will not come
+-----------------------------------------------------------------
+Bus          Operator                Chance  Why
+KA57F4237    KSRTC                   47%     4 days since last visit
+NL01B3185    Bling bus               47%     2 days since last visit
+KA51AM9495   Go tour & travels       47%     2 days since last visit
+AP39WU7665   SRI krishna             46%     2 days since last visit
+KA38F1333    Kkrtc                   45%     2 days since last visit
+GA03V7777    KSM TRAVELS             44%     2 days since last visit
+TS09Z7909    TGSRTC                  42%     2 days since last visit
+AP39WR3223   FLIX BUS                42%     4 days since last visit
+NL07B0854    RSCK                    42%     4 days since last visit
+NL01B3787    IntrCity SmartBus       38%     4 days since last visit
+KA38F1339    KSRTC                   37%     2 days since last visit
+AP02Z0580    APSRTC                  36%     2 days since last visit
+NL07B0852    RSCK                    35%     4 days since last visit
+KA51AM6777   KSM TRAVELS             32%     2 days since last visit
+AR01V3888    HARITHA                 32%     6 days since last visit
+AP39WQ7898   Zing Bus                32%     4 days since last visit
+KA57F6685    KSRTC                   31%     2 days since last visit
+AP39WD2366   KVR TRAVELS             30%     6 days since last visit
+AP39WA8716   VRCR TRAVELS            27%     4 days since last visit
+NL07B0500    Easy go                 26%     6 days since last visit
+TS09Z8108    TGSRTC                  26%     4 days since last visit
+KA51AN3482   FLIX BUS                25%     2 days since last visit
+MH12YB4444   Go tour & travels       23%     6 days since last visit
+AR20B0959    LAXMI HOLIDAYS          23%     6 days since last visit
+AP39WS8687   Vikram                  23%     2 days since last visit
+TG08X5186    ZIPP BUS                21%     6 days since last visit
+PY01DF9936   Rainbow ryders          21%     4 days since last visit
+KA57F1619    KSRTC                   21%     6 days since last visit
+TS09Z7994    TGSRTC                  19%     4 days since last visit
+AP39WT3992   FLIX BUS                19%     6 days since last visit
+TS08UL2488   TGSRTC                  18%     4 days since last visit
+TS09Z8106    TGSRTC                  18%     4 days since last visit
+TS07UM1388   KSRTC                   18%     4 days since last visit
+AR20C2786    Sami                    18%     4 days since last visit
+KA57F1635    KSRTC                   17%     4 days since last visit
+TS09Z7877    TGSRTC                  15%     4 days since last visit
+KA51AM7299   Bsr                     15%     2 days since last visit
+AP39UJ6777   KSM TRAVELS             12%     4 days since last visit
+TG07Y2867    Srisrav royale          11%     6 days since last visit
+TS09Z7910    TGSRTC                  10%     6 days since last visit
+KA38F1085    KSRTC                   10%     snoozed: opposite route ("Opp")
+KA57F3939    KSRTC                   10%     snoozed: leave ("Leave")
+NL02B3025    Ramana                  10%     snoozed: halt ("Halt")
+AP39WV6009   FLIX BUS                10%     snoozed: halt ("Halt")
+KA59A8888    SOHAN Tours & Travels   10%     snoozed: opposite route ("Opp")
+AS02EC3434   Sevenhills              10%     6 days since last visit
+NL01B3169    ABHAY                   10%     6 days since last visit
+AP39WU1441   Mozo                    9%      6 days since last visit
+KA57F2491    KSRTC                   8%      6 days since last visit
+AP40Z0588    APSRTC                  8%      snoozed: leave ("Leave")
+AS16AC6023   Sevenhills              8%      6 days since last visit
+AR01T6789    ABHAY                   6%      6 days since last visit
+KA57F3912    KSRTC                   6%      6 days since last visit
+AR20A3555    HARITHA                 5%      6 days since last visit
+TS15Z0251    TGSRTC                  4%      6 days since last visit
+AR01T1701    MOKSHA                  3%      1 day since last visit
+GA03AV6777   KSM TRAVELS             3%      operator losing fleet
+
+-----------------------------------------------------------------
+B) In new model but MISSING in T44 list (12 buses) - model thinks they will come
+-----------------------------------------------------------------
+Bus          Operator                Chance  Why
+KA04AE1998   RAJESH TRANSPORT        90%     2 days since last visit
+TG12U6165    IntrCity SmartBus       86%     2 days since last visit
+KA51AM5538   Zing Bus                86%     2 days since last visit
+AP39WW5566   Zing Bus                83%     2 days since last visit
+PY05AB9429   Svbt                    78%     2 days since last visit
+KA57F1614    KSRTC                   76%     2 days since last visit
+AP39WL2087   VRCR TRAVELS            73%     2 days since last visit
+AR20D5777    FLIX BUS                72%     2 days since last visit
+AP39WU7397   VRCR TRAVELS            68%     2 days since last visit
+AR01Z3336    TVK TRAVELS             64%     2 days since last visit
+KA01AT8923   Go tour & travels       60%     2 days since last visit
+TS08UL3188   TGSRTC                  52%     2 days since last visit
+
+-----------------------------------------------------------------
+C) In both lists (70 buses)
+-----------------------------------------------------------------
+AP39WB2544, AP39WW2849, AP39WS9697, TG09U2222, TG09U5566, AP39WS9927, AP39WU3375, TG09U2828
+KA51AM0554, AP39WQ3164, TS09Z7920, KA01AT7635, KA01AT6905, AP39WT2844, KA51AN1717, OD18P5577
+TG12T2171, KA51AM0608, KA57F3886, AR01U5960, AP39UX7897, AP39WK9400, TG13T7797, KA51AN1904
+KA01AT9053, MP41ZK9229, AP39WQ3322, NL01B3722, AP39WW6116, NL01B3830, KA57F3885, KA04AE2000
+KA57F5382, AP39VD6283, KA51AM9594, KA01AT9051, KA57F4144, KA01AQ7948, TS08UM1602, AP39WW3637
+TG09U3839, KA57F3883, KA51AK7788, KA51AM9897, AP39WW4869, KA43B6777, KA57F3895, AP39WQ2286
+KA57F6668, TS12UE3607, BR06PH3988, KA01AT9113, AP39WX3556, AP39WX4155, KA51AM5678, AP39WR3855
+TS08UL2788, KA03AM6581, KA51AM9633, AP39WQ3834, KA01AQ7951, KA57F5381, KA57F6389, PY04B0412
+TS09Z7884, KA01AT9112, AP39WU5402, KA51AN3481, KA51AN5164, MH12YB4545
+
+
+
+--------------------------------3rd Dec----------------------------------------
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+for today as of 3 Dec:
+TS15Z0250
+KA51AM9594
+KA39A9066
+AP39UY6163
+AP39WU3376
+MH12YB6666
+AP39WS9747
+AP39TK5339
+AP39WQ2705
+KA57F3954
+TG09U5656
+NL07B0501
+AP39WQ3163
+KA39A6609
+TG09U2121
+OD18P6678
+TS09Z7921
+NL01B4300
+AP39WK9600
+AP39WB4533
+KA57F3911
+AP39WT2655
+AR01V7512
+KA01AM0609
+AP39WX1949
+AR20E5777
+AR01V8118
+TS09Z7876
+KA57F4238
+TG13T7798
+KA51AN2355
+AP39WS9798
+AP39WW3738
+KA51AM0608
+TN31CM6996
+TG12T2172
+AP39WV1416
+KA51AM9636
+KA57F1029
+AP39UX7896
+AP39WT0333
+AP39WR3233
+KA01AT9052
+KA57F3882
+KA57F3940
+AP39WV8788
+NL01B3832
+MP41ZK9223
+KA57F5383
+KA57F1620
+AR01T1701
+KA04AE1999
+TG09Z0145
+TS09Z8109
+TG08T0726
+AP39WW2336
+KA38F1085
+AP39WT3991
+KA51AM7777
+AP39VD6284
+KA01AQ7949
+AP39WS0066
+KA57F6669
+KA01AT9050
+KA01AT6904
+KA57F3884
+KA01AQ7950
+AP39WQ2844
+GA03V7777
+AP39WW6849
+AR01T1071
+TG13T1985
+TG09U2225
+NL01B3186
+KA51AM9901
+TG09T0444
+KA51AM9757
+KA51AK7790
+KA01AT6580
+TS12UE3608
+TS09Z8104
+KA57F3894
+TS09Z8103
+KA43B7777
+KA57F6686
+BR06PH3951
+KA38F1334
+BR06PH3989
+AP39WD2555
+BR06PH3949
+KA04AE1997
+KA51AM9758
+AP39WU2664
+AP39WV3009
+AP39WQ3855
+KA57F1718
+KA57F5385
+KA01AU4487
+AP39WD2388
+AP39WP3834
+KA57F6390
+AP39Z0879
+AR20B0960
+AP39WU5401
+AR20E9777
+AR01S8555
+AP39WR3322
+KA51AN5165
+KA51AM6789
+TS07UM0688
+KA01AQ1476
+KA03AM6577
+KA03AM6975
+KA51AM9635
+AP39WZ4356
+KA38F1340
+AP39WQ1103
+TG08X5185
+AP39WA8714
+PY05AB9249
+AP39WQ4224
+
+
+above are on t44 for today's expectancy
+
+TG09T3344, TG09T3434, TG09U3299, TG09U3929
+AP39WT2655
+AR01W1212, AR01Y3322, NL02B6499
+AP07TE0444, AP07TG0444, NL01B7929
+NL01B5877
+AP39WU1657
+AP39TK6777, AP39TK7777, GA03AV6777, GA03AV7777, GA03V6777, KA43B7777, KA51AM7777
+TN12BU9041
+AR20B5055, AR20C5055, AR20C5550, AR20D5550
+AP39WD2366, AP39WD2666
+HP10ZH7690, MP10ZH7179, MP10ZH7197
+AR04C1677, AR04C1688
+AS01SC1179
+NL07B6336
+CG10BT0999
+AP39WX9696, AR20C6777
+AP39TF8695, AP39TF8696, AR02A5999, MP41ZN8172
+KA51AM6789
+PY05AB9249
+AP39WU7398
+KA51AM8318
+NL01B3287
+TG09U3663
+AP39WS7877
+AP39WT6644
+AP39WC2588
+MH12YB4444
+AP39WA8714
+NL01B3169
+AR20B0959
+KA03AM6577
+KA51AN1239
+KA51AM9755
+NL02B4666
+AP39WW6760
+AP39UL5614
+AP39WU7385
+AP39WT3992
+KA01AT6615
+KA38F1340
+TS09Z8074
+AP39WQ3176
+AP39TF8696
+AP39WX6161
+KA51AM0556
+BR06PH3990
+NL01B2934
+KA57F4050
+NL01B7786
+AP39WX6464
+KA01AV1471
+KA51AM2345
+AP39WX0345
+MP09BJ6299
+TS07UM0485
+KA51AN3486
+MP07ZS3222
+TS09Z8079
+MP07ZS2322
+AP39Z0605
+TS12UE3607
+TS12UE3608
+KA57F6686
+KA04AE1998
+and these are model ops,
+
+=================================================================
+RESULT FOR 2 DEC (actual arrivals now in the data)
+=================================================================
+Buses that actually came on 2 Dec: 81
+T44 list: 127 buses listed, 58 came (46%)
+New model (>=50% chance): 82 buses listed, 52 came (63%)   | model total said 95.8
+Only on T44 list (57): 12 came, 45 did not  -> model was right to drop most of them
+  came anyway: KA57F3912, GA03AV6777, KA57F3939, AP39WD2366, AP39WQ7898, TS07UM1388, AS02EC3434, TS09Z7877, KA57F6685, AP39WU7665, NL01B3185, KA38F1333
+Only on new model (12): 6 came -> KA57F1614, KA04AE1998, AR20D5777, TS08UL3188, KA51AM5538, AP39WL2087
+Came but on neither list: 17 (mostly new / one-off buses)
+
+=================================================================
+COMPARISON 3 DEC: T44 Today's Expectancy (121 buses) vs new model run for 3 Dec
+=================================================================
+Note: the list pasted under the T44 list above is the 2 Dec CALL LIST (operator call buses + driver call buses),
+not the model's expected buses. The model's expected list = buses with 50% or more chance tonight.
+
+T44 list: 121 | New model expected (>=50%): 69 | In both: 69
+New model expected total tonight: about 79 buses (range 67-91)
+
+-----------------------------------------------------------------
+A) On T44 list but NOT in new model (52 buses)
+-----------------------------------------------------------------
+Bus          Operator              Chance  Last seen   Why
+TG09Z0145    TGSRTC                50%     2026-12-01  2 days since last visit
+BR06PH3949   Vijayalaxmi           50%     2026-12-01  2 days since last visit
+KA03AM6975   RAJESH TRANSPORT      49%     2026-12-01  2 days since last visit
+GA03V7777    KSM TRAVELS           48%     2026-11-30  3 days since last visit
+KA01AQ1476   Shyamoli              45%     2026-11-29  4 days since last visit
+TG13T1985    IntrCity SmartBus     37%     2026-11-29  4 days since last visit
+KA57F6669    KSRTC                 36%     2026-12-01  2 days since last visit
+TS12UE3608   IntrCity SmartBus     36%     2026-11-29  4 days since last visit
+KA51AM9594   Go tour & travels     34%     2026-12-01  2 days since last visit
+AR01V7512    SRI sakanda           34%     2026-12-01  2 days since last visit
+MH12YB6666   Go tour & travels     29%     2026-11-29  4 days since last visit
+KA57F3911    KSRTC                 26%     2026-12-01  2 days since last visit
+AP39TK5339   SLNS                  25%     2026-11-29  4 days since last visit
+TS09Z8103    TGSRTC                23%     2026-11-27  6 days since last visit
+TG09U2121    Go tour & travels     22%     2026-12-01  2 days since last visit
+AP39WS9798   Vikram                22%     2026-12-01  2 days since last visit
+KA57F1029    KSRTC                 20%     2026-11-29  4 days since last visit
+KA57F1620    KSRTC                 20%     2026-11-29  4 days since last visit
+KA57F4238    KSRTC                 19%     2026-11-27  6 days since last visit
+BR06PH3951   Vijaylaxmi            19%     2026-11-27  6 days since last visit
+AP39Z0879    APSRTC                19%     2026-11-29  4 days since last visit
+NL01B4300    7 hills               18%     2026-11-29  4 days since last visit
+NL01B3832    Mythri                18%     2026-11-29  4 days since last visit
+TG08X5185    ZIPP BUS              18%     2026-11-27  6 days since last visit
+KA57F6686    KSRTC                 16%     2026-11-27  6 days since last visit
+AP39WZ4356   venkata Krishna       14%     2026-11-27  6 days since last visit
+KA39A9066    Pooja                 10%     2026-11-29  snoozed: halt ("Halt")
+AP39WK9600   FLIX BUS              10%     2026-11-29  snoozed: halt ("Halt")
+KA51AM9636   FLIX BUS              10%     2026-11-29  snoozed: halt ("Halt")
+AP39WV8788   FLIX BUS              10%     2026-11-29  snoozed: halt ("Halt")
+MP41ZK9223   Shyamoli              10%     2026-11-27  6 days since last visit
+AR01T1701    MOKSHA                10%     2026-12-01  snoozed: opposite route ("Opp")
+AP39WW2336   FLIX BUS              10%     2026-11-29  snoozed: halt ("Halt")
+BR06PH3989   Vijaylaxmi            10%     2026-11-29  snoozed: opposite route ("Opp")
+NL07B0501    Easy go               9%      2026-11-27  snoozed: halt ("Halt")
+KA03AM6577   RAJESH TRANSPORT      9%      2026-11-27  6 days since last visit
+TS15Z0250    TGSRTC                8%      2026-11-27  6 days since last visit
+TS07UM0688   TGSRTC                8%      2026-11-27  6 days since last visit
+PY05AB9249   Svbt                  8%      2026-11-27  6 days since last visit
+KA51AM6789   Vikram                7%      2026-12-02  1 day since last visit
+AP39WQ4224   Deva raya             7%      2026-11-27  6 days since last visit
+AP39WD2555   KVR TRAVELS           6%      2026-12-01  2 days since last visit
+KA38F1340    KSRTC                 6%      2026-11-27  6 days since last visit
+KA51AM7777   KSM TRAVELS           3%      2026-11-27  operator losing fleet
+AR01T1071    MOKSHA                3%      2026-12-02  1 day since last visit
+KA43B7777    KSM TRAVELS           3%      2026-11-27  operator losing fleet
+AP39WA8714   VRCR TRAVELS          3%      2026-11-27  operator losing fleet
+KA51AM0608   IntrCity SmartBus     2%      2026-12-02  1 day since last visit
+AP39WP3834   FLIX BUS              2%      2026-12-02  1 day since last visit
+AP39WT2655   FLIX BUS              1%      2026-12-02  1 day since last visit
+AR01V8118    Sri skanda            1%      2026-12-02  1 day since last visit
+AP39WQ2844   FLIX BUS              1%      2026-12-02  1 day since last visit
+
+-----------------------------------------------------------------
+B) In new model but NOT on T44 list (0 buses)
+-----------------------------------------------------------------
+None - every bus the model expects is already on the T44 list.
+
+-----------------------------------------------------------------
+C) In both (69 buses)
+-----------------------------------------------------------------
+AP39UY6163, AP39WU3376, AP39WS9747, AP39WQ2705, KA57F3954, TG09U5656, AP39WQ3163, KA39A6609
+OD18P6678, TS09Z7921, AP39WB4533, KA01AM0609, AP39WX1949, AR20E5777, TS09Z7876, TG13T7798
+KA51AN2355, AP39WW3738, TN31CM6996, TG12T2172, AP39WV1416, AP39UX7896, AP39WT0333, AP39WR3233
+KA01AT9052, KA57F3882, KA57F3940, KA57F5383, KA04AE1999, TS09Z8109, TG08T0726, KA38F1085
+AP39WT3991, AP39VD6284, KA01AQ7949, AP39WS0066, KA01AT9050, KA01AT6904, KA57F3884, KA01AQ7950
+AP39WW6849, TG09U2225, NL01B3186, KA51AM9901, TG09T0444, KA51AM9757, KA51AK7790, KA01AT6580
+TS09Z8104, KA57F3894, KA38F1334, KA04AE1997, KA51AM9758, AP39WU2664, AP39WV3009, AP39WQ3855
+KA57F1718, KA57F5385, KA01AU4487, AP39WD2388, KA57F6390, AR20B0960, AP39WU5401, AR20E9777
+AR01S8555, AP39WR3322, KA51AN5165, KA51AM9635, AP39WQ1103
+
+
+=================================================================
+3 DEC: CHANCE AND PRIORITY SCORE FOR THE 52 BUSES ON T44 BUT NOT IN THE NEW MODEL
+=================================================================
+Two different numbers:
+  CHANCE (0-100%)  = how likely the bus comes TONIGHT. This decides if it is in the model list (50% or more).
+  SCORE  (0-100)   = how urgently someone should CALL about it. Only buses on the call list have one.
+A bus can have a low chance and no score (e.g. it came yesterday, so it is simply not due).
+
+TG09Z0145  |  TGSRTC  |  last seen 2026-12-01  |  CHANCE 50%  |  SCORE -
+   Chance: Step 1, operator history: TGSRTC buses that run every 2 days and were last seen 2 days ago came back 50% of the time. Step 2, own record: on its due days this bus came 0.0 of 0.0 (recent days count more), blended with 4 typical due days = 50%, vs 50% for a typical TGSRTC bus, so x1.00. Chance = 50% x 1.00 = 50%.
+   Score:  Not on the call list: new bus (first seen in the last 14 days); missed 0 due trips, usual gap 2 days, 1 visits in 28 days.
+
+BR06PH3949  |  Vijayalaxmi  |  last seen 2026-12-01  |  CHANCE 50%  |  SCORE -
+   Chance: Step 1, operator history: Vijayalaxmi buses that run every 2 days and were last seen 2 days ago came back 50% of the time. Step 2, own record: on its due days this bus came 0.0 of 0.0 (recent days count more), blended with 4 typical due days = 50%, vs 50% for a typical Vijayalaxmi bus, so x1.00. Chance = 50% x 1.00 = 50%.
+   Score:  Not on the call list: new bus (first seen in the last 14 days); missed 0 due trips, usual gap 2 days, 1 visits in 28 days.
+
+KA03AM6975  |  RAJESH TRANSPORT  |  last seen 2026-12-01  |  CHANCE 49%  |  SCORE -
+   Chance: Step 1, operator history: RAJESH TRANSPORT buses that run every 7 days and were last seen 2 days ago came back 60% of the time. Step 2, own record: on its due days this bus came 0.2 of 2.1 (recent days count more), blended with 4 typical due days = 16%, vs 20% for a typical RAJESH TRANSPORT bus, so x0.81. Chance = 60% x 0.81 = 49%.
+   Score:  Not on the call list: not overdue yet (came within its usual gap); missed 0 due trips, usual gap 7 days, 3 visits in 28 days.
+
+GA03V7777  |  KSM TRAVELS  |  last seen 2026-11-30  |  CHANCE 48%  |  SCORE -
+   Chance: Step 1, operator history: KSM TRAVELS buses that run every 3 days and were last seen 3 days ago came back 46% of the time. Step 2, own record: on its due days this bus came 3.0 of 6.1 (recent days count more), blended with 4 typical due days = 48%, vs 46% for a typical KSM TRAVELS bus, so x1.05. Chance = 46% x 1.05 = 48%.
+   Score:  Not on the call list: not overdue yet (came within its usual gap); missed 0 due trips, usual gap 3 days, 9 visits in 28 days.
+
+KA01AQ1476  |  Shyamoli  |  last seen 2026-11-29  |  CHANCE 45%  |  SCORE -
+   Chance: Step 1, operator history: Shyamoli buses that run every 2 days and were last seen 4 days ago came back 44% of the time. Step 2, own record: on its due days this bus came 3.7 of 5.1 (recent days count more), blended with 4 typical due days = 71%, vs 69% for a typical Shyamoli bus, so x1.03. Chance = 44% x 1.03 = 45%.
+   Score:  Not on the call list: skipped only one trip, which is normal; missed 1 due trips, usual gap 2 days, 8 visits in 28 days.
+
+TG13T1985  |  IntrCity SmartBus  |  last seen 2026-11-29  |  CHANCE 37%  |  SCORE -
+   Chance: Step 1, operator history: IntrCity SmartBus buses that run every 2 days and were last seen 4 days ago came back 42% of the time. Step 2, own record: on its due days this bus came 3.1 of 4.5 (recent days count more), blended with 4 typical due days = 78%, vs 88% for a typical IntrCity SmartBus bus, so x0.88. Chance = 42% x 0.88 = 37%.
+   Score:  Not on the call list: skipped only one trip, which is normal; missed 1 due trips, usual gap 2 days, 6 visits in 28 days.
+
+KA57F6669  |  KSRTC  |  last seen 2026-12-01  |  CHANCE 36%  |  SCORE -
+   Chance: Step 1, operator history: KSRTC buses that run every 4 days and were last seen 2 days ago came back 34% of the time. Step 2, own record: on its due days this bus came 3.5 of 4.9 (recent days count more), blended with 4 typical due days = 68%, vs 64% for a typical KSRTC bus, so x1.06. Chance = 34% x 1.06 = 36%.
+   Score:  Not on the call list: not overdue yet (came within its usual gap); missed 0 due trips, usual gap 4 days, 8 visits in 28 days.
+
+TS12UE3608  |  IntrCity SmartBus  |  last seen 2026-11-29  |  CHANCE 36%  |  SCORE 32
+   Chance: Step 1, operator history: IntrCity SmartBus buses that run every 2 days and were last seen 4 days ago came back 42% of the time. Step 2, own record: on its due days this bus came 4.8 of 7.0 (recent days count more), blended with 4 typical due days = 76%, vs 88% for a typical IntrCity SmartBus bus, so x0.86. Chance = 42% x 0.86 = 36%.
+   Score:  Call driver (time shift): Old slot Peak weight 3 x 10 = 30 + operator 2 (big operator) = 32
+
+KA51AM9594  |  Go tour & travels  |  last seen 2026-12-01  |  CHANCE 34%  |  SCORE -
+   Chance: Step 1, operator history: Go tour & travels buses that run every 1 day and were last seen 2 days ago came back 33% of the time. Step 2, own record: on its due days this bus came 5.4 of 8.2 (recent days count more), blended with 4 typical due days = 65%, vs 62% for a typical Go tour & travels bus, so x1.04. Chance = 33% x 1.04 = 34%.
+   Score:  Not on the call list: skipped only one trip, which is normal; missed 1 due trips, usual gap 1 days, 12 visits in 28 days.
+
+AR01V7512  |  SRI sakanda  |  last seen 2026-12-01  |  CHANCE 34%  |  SCORE -
+   Chance: Step 1, operator history: SRI sakanda buses that run every 3 days and were last seen 2 days ago came back 44% of the time. Step 2, own record: on its due days this bus came 0.4 of 4.5 (recent days count more), blended with 4 typical due days = 11%, vs 14% for a typical SRI sakanda bus, so x0.77. Chance = 44% x 0.77 = 34%.
+   Score:  Not on the call list: not overdue yet (came within its usual gap); missed 0 due trips, usual gap 3 days, 8 visits in 28 days.
+
+MH12YB6666  |  Go tour & travels  |  last seen 2026-11-29  |  CHANCE 29%  |  SCORE -
+   Chance: Step 1, operator history: Go tour & travels buses that run every 2 days and were last seen 4 days ago came back 31% of the time. Step 2, own record: on its due days this bus came 2.8 of 4.7 (recent days count more), blended with 4 typical due days = 65%, vs 69% for a typical Go tour & travels bus, so x0.93. Chance = 31% x 0.93 = 29%.
+   Score:  Not on the call list: skipped only one trip, which is normal; missed 1 due trips, usual gap 2 days, 6 visits in 28 days.
+
+KA57F3911  |  KSRTC  |  last seen 2026-12-01  |  CHANCE 26%  |  SCORE -
+   Chance: Step 1, operator history: KSRTC buses that run every 7 days and were last seen 2 days ago came back 78% of the time. Step 2, own record: on its due days this bus came 0.0 of 8.0 (recent days count more), blended with 4 typical due days = 9%, vs 27% for a typical KSRTC bus, so x0.33. Chance = 78% x 0.33 = 26%.
+   Score:  Not on the call list: not overdue yet (came within its usual gap); missed 0 due trips, usual gap 7 days, 11 visits in 28 days.
+
+AP39TK5339  |  SLNS  |  last seen 2026-11-29  |  CHANCE 25%  |  SCORE -
+   Chance: Step 1, operator history: SLNS buses that run every 2 days and were last seen 4 days ago came back 31% of the time. Step 2, own record: on its due days this bus came 0.0 of 0.9 (recent days count more), blended with 4 typical due days = 44%, vs 54% for a typical SLNS bus, so x0.82. Chance = 31% x 0.82 = 25%.
+   Score:  Not on the call list: new bus (first seen in the last 14 days); missed 1 due trips, usual gap 2 days, 1 visits in 28 days.
+
+TS09Z8103  |  TGSRTC  |  last seen 2026-11-27  |  CHANCE 23%  |  SCORE -
+   Chance: Step 1, operator history: TGSRTC buses that run every 6 days and were last seen 6 days ago came back 22% of the time. Step 2, own record: on its due days this bus came 0.4 of 1.9 (recent days count more), blended with 4 typical due days = 23%, vs 22% for a typical TGSRTC bus, so x1.01. Chance = 22% x 1.01 = 23%.
+   Score:  Not on the call list: not overdue yet (came within its usual gap); missed 0 due trips, usual gap 6 days, 4 visits in 28 days.
+
+TG09U2121  |  Go tour & travels  |  last seen 2026-12-01  |  CHANCE 22%  |  SCORE -
+   Chance: Step 1, operator history: Go tour & travels buses that run every 3 days and were last seen 2 days ago came back 48% of the time. Step 2, own record: on its due days this bus came 0.0 of 4.9 (recent days count more), blended with 4 typical due days = 8%, vs 17% for a typical Go tour & travels bus, so x0.45. Chance = 48% x 0.45 = 22%.
+   Score:  Not on the call list: not overdue yet (came within its usual gap); missed 0 due trips, usual gap 3 days, 8 visits in 28 days.
+
+AP39WS9798  |  Vikram  |  last seen 2026-12-01  |  CHANCE 22%  |  SCORE -
+   Chance: Step 1, operator history: Vikram buses that run every 4 days and were last seen 2 days ago came back 23% of the time. Step 2, own record: on its due days this bus came 2.3 of 3.5 (recent days count more), blended with 4 typical due days = 72%, vs 78% for a typical Vikram bus, so x0.93. Chance = 23% x 0.93 = 22%.
+   Score:  Not on the call list: not overdue yet (came within its usual gap); missed 0 due trips, usual gap 4 days, 6 visits in 28 days.
+
+KA57F1029  |  KSRTC  |  last seen 2026-11-29  |  CHANCE 20%  |  SCORE -
+   Chance: Step 1, operator history: KSRTC buses that run every 5 days and were last seen 4 days ago came back 33% of the time. Step 2, own record: on its due days this bus came 0.0 of 2.7 (recent days count more), blended with 4 typical due days = 6%, vs 11% for a typical KSRTC bus, so x0.60. Chance = 33% x 0.60 = 20%.
+   Score:  Not on the call list: not overdue yet (came within its usual gap); missed 0 due trips, usual gap 5 days, 5 visits in 28 days.
+
+KA57F1620  |  KSRTC  |  last seen 2026-11-29  |  CHANCE 20%  |  SCORE -
+   Chance: Step 1, operator history: KSRTC buses that run every 5 days and were last seen 4 days ago came back 33% of the time. Step 2, own record: on its due days this bus came 0.0 of 2.6 (recent days count more), blended with 4 typical due days = 7%, vs 11% for a typical KSRTC bus, so x0.61. Chance = 33% x 0.61 = 20%.
+   Score:  Not on the call list: not overdue yet (came within its usual gap); missed 0 due trips, usual gap 5 days, 4 visits in 28 days.
+
+KA57F4238  |  KSRTC  |  last seen 2026-11-27  |  CHANCE 19%  |  SCORE -
+   Chance: Step 1, operator history: KSRTC buses that run every 3 days and were last seen 6 days ago came back 43% of the time. Step 2, own record: on its due days this bus came 0.0 of 4.9 (recent days count more), blended with 4 typical due days = 4%, vs 8% for a typical KSRTC bus, so x0.45. Chance = 43% x 0.45 = 19%.
+   Score:  Not on the call list: skipped only one trip, which is normal; missed 1 due trips, usual gap 3 days, 6 visits in 28 days.
+
+BR06PH3951  |  Vijaylaxmi  |  last seen 2026-11-27  |  CHANCE 19%  |  SCORE -
+   Chance: Step 1, operator history: Vijaylaxmi buses that run every 3 days and were last seen 6 days ago came back 27% of the time. Step 2, own record: on its due days this bus came 0.5 of 5.1 (recent days count more), blended with 4 typical due days = 16%, vs 22% for a typical Vijaylaxmi bus, so x0.70. Chance = 27% x 0.70 = 19%.
+   Score:  Not on the call list: skipped only one trip, which is normal; missed 1 due trips, usual gap 3 days, 8 visits in 28 days.
+
+AP39Z0879  |  APSRTC  |  last seen 2026-11-29  |  CHANCE 19%  |  SCORE -
+   Chance: Step 1, operator history: APSRTC buses that run every 6 days and were last seen 4 days ago came back 15% of the time. Step 2, own record: on its due days this bus came 0.7 of 1.2 (recent days count more), blended with 4 typical due days = 37%, vs 30% for a typical APSRTC bus, so x1.24. Chance = 15% x 1.24 = 19%.
+   Score:  Not on the call list: not overdue yet (came within its usual gap); missed 0 due trips, usual gap 6 days, 4 visits in 28 days.
+
+NL01B4300  |  7 hills  |  last seen 2026-11-29  |  CHANCE 18%  |  SCORE -
+   Chance: Step 1, operator history: 7 hills buses that run every 2 days and were last seen 4 days ago came back 23% of the time. Step 2, own record: on its due days this bus came 0.0 of 1.2 (recent days count more), blended with 4 typical due days = 35%, vs 45% for a typical 7 hills bus, so x0.78. Chance = 23% x 0.78 = 18%.
+   Score:  Not on the call list: one-off bus (1-2 visits); missed 1 due trips, usual gap 2 days, 1 visits in 28 days.
+
+NL01B3832  |  Mythri  |  last seen 2026-11-29  |  CHANCE 18%  |  SCORE -
+   Chance: Step 1, operator history: Mythri buses that run every 2 days and were last seen 4 days ago came back 22% of the time. Step 2, own record: on its due days this bus came 0.0 of 0.9 (recent days count more), blended with 4 typical due days = 48%, vs 59% for a typical Mythri bus, so x0.82. Chance = 22% x 0.82 = 18%.
+   Score:  Not on the call list: new bus (first seen in the last 14 days); missed 1 due trips, usual gap 2 days, 1 visits in 28 days.
+
+TG08X5185  |  ZIPP BUS  |  last seen 2026-11-27  |  CHANCE 18%  |  SCORE -
+   Chance: Step 1, operator history: ZIPP BUS buses that run every 2 days and were last seen 6 days ago came back 22% of the time. Step 2, own record: on its due days this bus came 0.0 of 0.8 (recent days count more), blended with 4 typical due days = 34%, vs 40% for a typical ZIPP BUS bus, so x0.83. Chance = 22% x 0.83 = 18%.
+   Score:  Not on the call list: new bus (first seen in the last 14 days); missed 2 due trips, usual gap 2 days, 1 visits in 28 days.
+
+KA57F6686  |  KSRTC  |  last seen 2026-11-27  |  CHANCE 16%  |  SCORE 32
+   Chance: Step 1, operator history: KSRTC buses that run every 4 days and were last seen 6 days ago came back 23% of the time. Step 2, own record: on its due days this bus came 0.9 of 3.9 (recent days count more), blended with 4 typical due days = 44%, vs 64% for a typical KSRTC bus, so x0.69. Chance = 23% x 0.69 = 16%.
+   Score:  Call driver (time shift): Old slot Peak weight 3 x 10 = 30 + operator 2 (big operator) = 32
+
+AP39WZ4356  |  venkata Krishna  |  last seen 2026-11-27  |  CHANCE 14%  |  SCORE -
+   Chance: Step 1, operator history: venkata Krishna buses that run every 2 days and were last seen 6 days ago came back 17% of the time. Step 2, own record: on its due days this bus came 0.0 of 0.8 (recent days count more), blended with 4 typical due days = 28%, vs 34% for a typical venkata Krishna bus, so x0.83. Chance = 17% x 0.83 = 14%.
+   Score:  Not on the call list: new bus (first seen in the last 14 days); missed 2 due trips, usual gap 2 days, 1 visits in 28 days.
+
+KA39A9066  |  Pooja  |  last seen 2026-11-29  |  CHANCE 10%  |  SCORE -
+   Chance: Step 1, operator history: Pooja buses that run every 2 days and were last seen 4 days ago came back 31% of the time. Step 2, own record: on its due days this bus came 0.0 of 0.9 (recent days count more), blended with 4 typical due days = 44%, vs 54% for a typical Pooja bus, so x0.82. Chance = 31% x 0.82 = 25%. Snoozed by a recorded reason (halt ("Halt")) until 2026-12-04, so capped at 10%.
+   Score:  Not on the call list: snoozed until 2026-12-04 (halt ("Halt")); missed 1 due trips, usual gap 2 days, 1 visits in 28 days.
+
+AP39WK9600  |  FLIX BUS  |  last seen 2026-11-29  |  CHANCE 10%  |  SCORE -
+   Chance: Step 1, operator history: FLIX BUS buses that run every 2 days and were last seen 4 days ago came back 59% of the time. Step 2, own record: on its due days this bus came 3.5 of 5.9 (recent days count more), blended with 4 typical due days = 64%, vs 71% for a typical FLIX BUS bus, so x0.89. Chance = 59% x 0.89 = 53%. Snoozed by a recorded reason (halt ("Halt")) until 2026-12-04, so capped at 10%.
+   Score:  Not on the call list: snoozed until 2026-12-04 (halt ("Halt")); missed 1 due trips, usual gap 2 days, 9 visits in 28 days.
+
+KA51AM9636  |  FLIX BUS  |  last seen 2026-11-29  |  CHANCE 10%  |  SCORE -
+   Chance: Step 1, operator history: FLIX BUS buses that run every 2 days and were last seen 4 days ago came back 59% of the time. Step 2, own record: on its due days this bus came 5.2 of 7.1 (recent days count more), blended with 4 typical due days = 72%, vs 71% for a typical FLIX BUS bus, so x1.01. Chance = 59% x 1.01 = 60%. Snoozed by a recorded reason (halt ("Halt")) until 2026-12-04, so capped at 10%.
+   Score:  Not on the call list: snoozed until 2026-12-04 (halt ("Halt")); missed 1 due trips, usual gap 2 days, 10 visits in 28 days.
+
+AP39WV8788  |  FLIX BUS  |  last seen 2026-11-29  |  CHANCE 10%  |  SCORE -
+   Chance: Step 1, operator history: FLIX BUS buses that run every 2 days and were last seen 4 days ago came back 59% of the time. Step 2, own record: on its due days this bus came 3.9 of 6.4 (recent days count more), blended with 4 typical due days = 65%, vs 71% for a typical FLIX BUS bus, so x0.91. Chance = 59% x 0.91 = 53%. Snoozed by a recorded reason (halt ("Halt")) until 2026-12-04, so capped at 10%.
+   Score:  Not on the call list: snoozed until 2026-12-04 (halt ("Halt")); missed 1 due trips, usual gap 2 days, 9 visits in 28 days.
+
+MP41ZK9223  |  Shyamoli  |  last seen 2026-11-27  |  CHANCE 10%  |  SCORE -
+   Chance: Step 1, operator history: Shyamoli buses that run every 2 days and were last seen 6 days ago came back 10% of the time. Step 2, own record: on its due days this bus came 1.4 of 2.2 (recent days count more), blended with 4 typical due days = 67%, vs 69% for a typical Shyamoli bus, so x0.97. Chance = 10% x 0.97 = 10%.
+   Score:  Not on the call list: new bus (first seen in the last 14 days); missed 2 due trips, usual gap 2 days, 3 visits in 28 days.
+
+AR01T1701  |  MOKSHA  |  last seen 2026-12-01  |  CHANCE 10%  |  SCORE -
+   Chance: Step 1, operator history: MOKSHA buses that run every 2 days and were last seen 2 days ago came back 80% of the time. Step 2, own record: on its due days this bus came 2.5 of 4.9 (recent days count more), blended with 4 typical due days = 65%, vs 80% for a typical MOKSHA bus, so x0.81. Chance = 80% x 0.81 = 65%. Snoozed by a recorded reason (opposite route ("Opp")) until 2026-12-04, so capped at 10%.
+   Score:  Not on the call list: snoozed until 2026-12-04 (opposite route ("Opp")); missed 0 due trips, usual gap 2 days, 8 visits in 28 days.
+
+AP39WW2336  |  FLIX BUS  |  last seen 2026-11-29  |  CHANCE 10%  |  SCORE -
+   Chance: Step 1, operator history: FLIX BUS buses that run every 2 days and were last seen 4 days ago came back 59% of the time. Step 2, own record: on its due days this bus came 4.0 of 6.5 (recent days count more), blended with 4 typical due days = 66%, vs 71% for a typical FLIX BUS bus, so x0.92. Chance = 59% x 0.92 = 54%. Snoozed by a recorded reason (halt ("Halt")) until 2026-12-04, so capped at 10%.
+   Score:  Not on the call list: snoozed until 2026-12-04 (halt ("Halt")); missed 1 due trips, usual gap 2 days, 9 visits in 28 days.
+
+BR06PH3989  |  Vijaylaxmi  |  last seen 2026-11-29  |  CHANCE 10%  |  SCORE -
+   Chance: Step 1, operator history: Vijaylaxmi buses that run every 2 days and were last seen 4 days ago came back 27% of the time. Step 2, own record: on its due days this bus came 0.0 of 0.9 (recent days count more), blended with 4 typical due days = 62%, vs 75% for a typical Vijaylaxmi bus, so x0.82. Chance = 27% x 0.82 = 22%. Snoozed by a recorded reason (opposite route ("Opp")) until 2026-12-03, so capped at 10%.
+   Score:  Not on the call list: snoozed until 2026-12-03 (opposite route ("Opp")); missed 1 due trips, usual gap 2 days, 1 visits in 28 days.
+
+NL07B0501  |  Easy go  |  last seen 2026-11-27  |  CHANCE 9%  |  SCORE -
+   Chance: Step 1, operator history: Easy go buses that run every 2 days and were last seen 6 days ago came back 11% of the time. Step 2, own record: on its due days this bus came 0.0 of 0.8 (recent days count more), blended with 4 typical due days = 46%, vs 55% for a typical Easy go bus, so x0.83. Chance = 11% x 0.83 = 9%. Snoozed by a recorded reason (halt ("Halt")) until 2026-12-04, so capped at 10%.
+   Score:  Not on the call list: snoozed until 2026-12-04 (halt ("Halt")); missed 2 due trips, usual gap 2 days, 1 visits in 28 days.
+
+KA03AM6577  |  RAJESH TRANSPORT  |  last seen 2026-11-27  |  CHANCE 9%  |  SCORE 66
+   Chance: Step 1, operator history: RAJESH TRANSPORT buses that run every 2 days and were last seen 6 days ago came back 9% of the time. Step 2, own record: on its due days this bus came 3.5 of 4.6 (recent days count more), blended with 4 typical due days = 81%, vs 85% for a typical RAJESH TRANSPORT bus, so x0.95. Chance = 9% x 0.95 = 9%.
+   Score:  Call driver (nobody asked): Regularity 15 (7 visits in 28 days / 14 x 30) + loss 15 (missed 2 trips) + follow-up 20 (nobody asked) + freshness 10 (stopped 6 days ago) + operator 10 (small operator, 7 regular buses) + slot 3 (Late, usually 12:19 AM) = 73 / 110 x 100 = 66
+
+TS15Z0250  |  TGSRTC  |  last seen 2026-11-27  |  CHANCE 8%  |  SCORE -
+   Chance: Step 1, operator history: TGSRTC buses that run every 2 days and were last seen 6 days ago came back 9% of the time. Step 2, own record: on its due days this bus came 0.0 of 0.8 (recent days count more), blended with 4 typical due days = 41%, vs 50% for a typical TGSRTC bus, so x0.83. Chance = 9% x 0.83 = 8%.
+   Score:  Not on the call list: one-off bus (1-2 visits); missed 2 due trips, usual gap 2 days, 1 visits in 28 days.
+
+TS07UM0688  |  TGSRTC  |  last seen 2026-11-27  |  CHANCE 8%  |  SCORE -
+   Chance: Step 1, operator history: TGSRTC buses that run every 2 days and were last seen 6 days ago came back 9% of the time. Step 2, own record: on its due days this bus came 0.0 of 0.8 (recent days count more), blended with 4 typical due days = 41%, vs 50% for a typical TGSRTC bus, so x0.83. Chance = 9% x 0.83 = 8%.
+   Score:  Not on the call list: new bus (first seen in the last 14 days); missed 2 due trips, usual gap 2 days, 1 visits in 28 days.
+
+PY05AB9249  |  Svbt  |  last seen 2026-11-27  |  CHANCE 8%  |  SCORE 75
+   Chance: Step 1, operator history: Svbt buses that run every 2 days and were last seen 6 days ago came back 10% of the time. Step 2, own record: on its due days this bus came 4.4 of 7.1 (recent days count more), blended with 4 typical due days = 68%, vs 77% for a typical Svbt bus, so x0.88. Chance = 10% x 0.88 = 8%.
+   Score:  Call driver (nobody asked): Regularity 24 (11 visits in 28 days / 14 x 30) + loss 15 (missed 2 trips) + follow-up 20 (nobody asked) + freshness 10 (stopped 6 days ago) + operator 10 (small operator, 3 regular buses) + slot 3 (Late, usually 1:00 AM) = 82 / 110 x 100 = 75
+
+KA51AM6789  |  Vikram  |  last seen 2026-12-02  |  CHANCE 7%  |  SCORE -
+   Chance: Step 1, operator history: Vikram buses that run every 2 days and were last seen 1 day ago came back 6% of the time. Step 2, own record: on its due days this bus came 5.7 of 7.1 (recent days count more), blended with 4 typical due days = 77%, vs 71% for a typical Vikram bus, so x1.09. Chance = 6% x 1.09 = 7%.
+   Score:  Not on the call list: not overdue yet (came within its usual gap); missed 0 due trips, usual gap 2 days, 12 visits in 28 days.
+
+AP39WQ4224  |  Deva raya  |  last seen 2026-11-27  |  CHANCE 7%  |  SCORE -
+   Chance: Step 1, operator history: Deva raya buses that run every 2 days and were last seen 6 days ago came back 10% of the time. Step 2, own record: on its due days this bus came 0.0 of 1.2 (recent days count more), blended with 4 typical due days = 39%, vs 50% for a typical Deva raya bus, so x0.77. Chance = 10% x 0.77 = 7%.
+   Score:  Not on the call list: one-off bus (1-2 visits); missed 2 due trips, usual gap 2 days, 2 visits in 28 days.
+
+AP39WD2555  |  KVR TRAVELS  |  last seen 2026-12-01  |  CHANCE 6%  |  SCORE -
+   Chance: Step 1, operator history: KVR TRAVELS buses that run every 4 days and were last seen 2 days ago came back 7% of the time. Step 2, own record: on its due days this bus came 1.8 of 3.1 (recent days count more), blended with 4 typical due days = 66%, vs 72% for a typical KVR TRAVELS bus, so x0.92. Chance = 7% x 0.92 = 6%.
+   Score:  Not on the call list: not overdue yet (came within its usual gap); missed 0 due trips, usual gap 4 days, 5 visits in 28 days.
+
+KA38F1340  |  KSRTC  |  last seen 2026-11-27  |  CHANCE 6%  |  SCORE 59
+   Chance: Step 1, operator history: KSRTC buses that run every 2 days and were last seen 6 days ago came back 6% of the time. Step 2, own record: on its due days this bus came 3.2 of 4.8 (recent days count more), blended with 4 typical due days = 70%, vs 75% for a typical KSRTC bus, so x0.93. Chance = 6% x 0.93 = 6%.
+   Score:  Call driver (nobody asked): Regularity 15 (7 visits in 28 days / 14 x 30) + loss 15 (missed 2 trips) + follow-up 20 (nobody asked) + freshness 10 (stopped 6 days ago) + operator 2 (big operator) + slot 3 (Late, usually 12:10 AM) = 65 / 110 x 100 = 59
+
+KA51AM7777  |  KSM TRAVELS  |  last seen 2026-11-27  |  CHANCE 3%  |  SCORE 67
+   Chance: Step 1, operator history: KSM TRAVELS buses that run every 2 days and were last seen 6 days ago came back 21% of the time. Step 2, own record: on its due days this bus came 4.2 of 5.8 (recent days count more), blended with 4 typical due days = 68%, vs 63% for a typical KSM TRAVELS bus, so x1.08. Chance = 21% x 1.08 = 23%. Its operator has an operator call (losing fleet), so capped at 3%.
+   Score:  Operator call (losing fleet, operator KSM TRAVELS): Share stopped 6/11 x 50 = 27.3 + buses stopped 5 (6, max 5) x 6 = 30 + freshness 10 (latest stopped 6 days ago) + peak buses lost 0 x 3 = 0 = 67
+
+AR01T1071  |  MOKSHA  |  last seen 2026-12-02  |  CHANCE 3%  |  SCORE -
+   Chance: Step 1, operator history: MOKSHA buses that run every 2 days and were last seen 1 day ago came back 4% of the time. Step 2, own record: on its due days this bus came 3.0 of 5.5 (recent days count more), blended with 4 typical due days = 65%, vs 80% for a typical MOKSHA bus, so x0.82. Chance = 4% x 0.82 = 3%.
+   Score:  Not on the call list: not overdue yet (came within its usual gap); missed 0 due trips, usual gap 2 days, 9 visits in 28 days.
+
+KA43B7777  |  KSM TRAVELS  |  last seen 2026-11-27  |  CHANCE 3%  |  SCORE 67
+   Chance: Step 1, operator history: KSM TRAVELS buses that run every 2 days and were last seen 6 days ago came back 21% of the time. Step 2, own record: on its due days this bus came 2.8 of 5.6 (recent days count more), blended with 4 typical due days = 55%, vs 63% for a typical KSM TRAVELS bus, so x0.88. Chance = 21% x 0.88 = 19%. Its operator has an operator call (losing fleet), so capped at 3%.
+   Score:  Operator call (losing fleet, operator KSM TRAVELS): Share stopped 6/11 x 50 = 27.3 + buses stopped 5 (6, max 5) x 6 = 30 + freshness 10 (latest stopped 6 days ago) + peak buses lost 0 x 3 = 0 = 67
+
+AP39WA8714  |  VRCR TRAVELS  |  last seen 2026-11-27  |  CHANCE 3%  |  SCORE 68
+   Chance: Step 1, operator history: VRCR TRAVELS buses that run every 2 days and were last seen 6 days ago came back 10% of the time. Step 2, own record: on its due days this bus came 3.4 of 5.3 (recent days count more), blended with 4 typical due days = 67%, vs 72% for a typical VRCR TRAVELS bus, so x0.93. Chance = 10% x 0.93 = 10%. Its operator has an operator call (losing fleet), so capped at 3%.
+   Score:  Operator call (losing fleet, operator VRCR TRAVELS): Share stopped 5/9 x 50 = 27.8 + buses stopped 5 x 6 = 30 + freshness 10 (latest stopped 5 days ago) + peak buses lost 0 x 3 = 0 = 68
+
+KA51AM0608  |  IntrCity SmartBus  |  last seen 2026-12-02  |  CHANCE 2%  |  SCORE -
+   Chance: Step 1, operator history: IntrCity SmartBus buses that run every 2 days and were last seen 1 day ago came back 2% of the time. Step 2, own record: on its due days this bus came 8.1 of 9.1 (recent days count more), blended with 4 typical due days = 89%, vs 88% for a typical IntrCity SmartBus bus, so x1.01. Chance = 2% x 1.01 = 2%.
+   Score:  Not on the call list: not overdue yet (came within its usual gap); missed 0 due trips, usual gap 2 days, 14 visits in 28 days.
+
+AP39WP3834  |  FLIX BUS  |  last seen 2026-12-02  |  CHANCE 2%  |  SCORE -
+   Chance: Step 1, operator history: FLIX BUS buses that run every 2 days and were last seen 1 day ago came back 1% of the time. Step 2, own record: on its due days this bus came 5.9 of 7.5 (recent days count more), blended with 4 typical due days = 76%, vs 71% for a typical FLIX BUS bus, so x1.06. Chance = 1% x 1.06 = 2%.
+   Score:  Not on the call list: not overdue yet (came within its usual gap); missed 0 due trips, usual gap 2 days, 12 visits in 28 days.
+
+AP39WT2655  |  FLIX BUS  |  last seen 2026-12-02  |  CHANCE 1%  |  SCORE -
+   Chance: Step 1, operator history: FLIX BUS buses that run every 2 days and were last seen 1 day ago came back 1% of the time. Step 2, own record: on its due days this bus came 4.2 of 6.7 (recent days count more), blended with 4 typical due days = 66%, vs 71% for a typical FLIX BUS bus, so x0.92. Chance = 1% x 0.92 = 1%.
+   Score:  Not on the call list: not overdue yet (came within its usual gap); missed 0 due trips, usual gap 2 days, 11 visits in 28 days.
+
+AR01V8118  |  Sri skanda  |  last seen 2026-12-02  |  CHANCE 1%  |  SCORE -
+   Chance: Step 1, operator history: Sri skanda buses that run every 3 days and were last seen 1 day ago came back 0% of the time. Step 2, own record: on its due days this bus came 1.3 of 4.7 (recent days count more), blended with 4 typical due days = 30%, vs 32% for a typical Sri skanda bus, so x0.93. Chance = 0% x 0.93 = 0%, floor 1%.
+   Score:  Not on the call list: not overdue yet (came within its usual gap); missed 0 due trips, usual gap 3 days, 7 visits in 28 days.
+
+AP39WQ2844  |  FLIX BUS  |  last seen 2026-12-02  |  CHANCE 1%  |  SCORE -
+   Chance: Step 1, operator history: FLIX BUS buses that run every 2 days and were last seen 1 day ago came back 1% of the time. Step 2, own record: on its due days this bus came 4.1 of 7.0 (recent days count more), blended with 4 typical due days = 63%, vs 71% for a typical FLIX BUS bus, so x0.88. Chance = 1% x 0.88 = 1%.
+   Score:  Not on the call list: not overdue yet (came within its usual gap); missed 0 due trips, usual gap 2 days, 11 visits in 28 days.
+

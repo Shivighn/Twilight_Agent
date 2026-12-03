@@ -1,0 +1,71 @@
+There are only **two lists**: operator calls and driver calls. Slot is not a separate list; it's one of the six ingredients in the driver-call score. Each list has its own formula, and every score runs from 0 to 100.
+
+---
+
+## 1. Driver call score: 6 variables added up
+
+This applies only to a **regular** bus (came on 4 or more days in the last 6 weeks) that has **missed 2 or more trips it was due for**.
+
+| # | Variable | What it measures | Points |
+|---|---|---|---|
+| 1 | **Regularity** | How often the bus came in the last 28 days | (visits ÷ 14) × 30, max **30** (14+ visits = full marks) |
+| 2 | **Loss evidence** | How many trips in a row it has missed | missed 2 → **15**, 3 → **22**, 4 or more → **30** |
+| 3 | **Follow-up gap** | Has anyone asked why, and what did they hear? | nobody asked → **20**; said "coming" but didn't come → **20**; operator decision, route changed or driver left → **20**; driver not reachable 3+ times → **15**; last reason over a week old → **10**; fresh reason on record → **0** |
+| 4 | **Freshness** | How recently it stopped | within 7 days → **10**, older → **5** |
+| 5 | **Operator size** | Small operators matter more per bus | big six (Flix, KSRTC, TGSRTC, IntrCity, APSRTC, KKRTC) → **2**; 10+ regular buses → **5**; smaller → **10** |
+| 6 | **Slot** | When it usually arrives | 8–10 PM peak → **10**; 10 PM–12 AM → **6**; before 8 PM → **6**; after 12 AM → **3** |
+
+The six add up to at most 110. **Score = total ÷ 110 × 100.**
+
+**Example: KA51AM6789 (Vikram), score 76**
+
+| Variable | Fact | Points |
+|---|---|---|
+| Regularity | 12 visits in 28 days → 12 ÷ 14 × 30 | 26 |
+| Loss evidence | missed 2 trips | 15 |
+| Follow-up gap | no reason recorded since it stopped | 20 |
+| Freshness | last seen 27 Nov, 5 days ago | 10 |
+| Operator size | small operator | 10 |
+| Slot | usually 12:09 AM (late) | 3 |
+| **Total** | 84 ÷ 110 × 100 | **76** |
+
+**Exception:** a bus that still comes but has moved out of a better slot (for example from 9 PM to 1 AM) is scored as old slot weight × 10 + operator size points. The slot weights are Peak 3, Normal 2, Early 2, Late 1. These scores land around 30–40, at the bottom of the driver list.
+
+---
+
+## 2. Operator call score: depends on why the operator was flagged
+
+| Trigger | When | Score formula |
+|---|---|---|
+| **Losing fleet** | Small or mid operator, half or more of its regular buses have stopped | share stopped × 50 + (buses stopped, max 5) × 6 + (stopped within 7 days → 10, else 5) + (peak buses lost × 3). Max 100. |
+| **Lost operator** | No bus at all for 15–42 days, but it came on 4+ days before | 50 + (days it used to come × 2) + (gone 21 days or less → 10). Max 100. |
+| **Big operator declining** | One of the big six, and its rate of buses returning on their due day fell 10+ points in 2 weeks | the drop in points (88% → 69% = 19) |
+| **Peak shift** | The operator's 8–10 PM buses fell to 75% or less of its usual weekly count | (usual weekly peak − last 7 days) × 8. Max 100. |
+
+**Example: KSM, score 72 (losing fleet)**
+
+| Part | Fact | Points |
+|---|---|---|
+| Share stopped | 7 of 11 → 0.64 × 50 | 32 |
+| Buses stopped | 7, capped at 5 → 5 × 6 | 30 |
+| Freshness | the latest one stopped 5 days ago | 10 |
+| Peak buses lost | none | 0 |
+| **Total** | | **72** |
+
+When an operator gets an operator call, its stopped buses are **not** listed again as driver calls, so the same problem is never counted twice.
+
+---
+
+## 3. Order of the final list
+
+1. **Operator calls first**, sorted by score.
+2. Then **driver calls**, sorted by score.
+
+## Left out of scoring
+
+- Buses that skipped just one trip (normal)
+- New buses, first seen within the last 14 days
+- One-off buses with 1–2 visits
+- Buses snoozed by a recorded reason (leave, halt, opposite route)
+
+These weights are hand-picked starting values, not learned from the data. The dashboard's **How the score was computed** column shows this arithmetic for every row.
