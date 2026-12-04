@@ -7,6 +7,7 @@ t = t.replace('<title>T44 Bus Expectancy</title>', '<title>T44 Watch List</title
 // ---------- HTML: tabs 3 and 4
 swap('<section class="band" id="t-compare"', '</main>', `<section class="band" id="t-compare" hidden><div class="wrap">
   <h2 id="cmp-h"></h2>
+  <div class="figs" id="cmp-figs" style="margin-bottom:18px"></div>
   <p><b>FleetZen's "Today's expectancy"</b> lists every bus seen on <span id="ruleday"></span>, counting each bus once. If its last visit among those days was 2 days ago, it shows as <b>Arrived 2d ago</b> (<span id="fza"></span>). Otherwise it shows as <b>Missed</b> (<span id="fzm"></span>). <b>Our model</b> gives every bus seen in the last 14 days its own chance of coming tonight.</p>
   <p id="our-p"></p>
   <div class="note" id="cut-note"></div>
@@ -44,10 +45,10 @@ swap('<section class="band" id="t-compare"', '</main>', `<section class="band" i
 `);
 
 // ---------- step 6 text
-t = t.replace(/  \['Build the call list and check itself'.*\n/, () => fs.readFileSync('step6_v5.txt', 'utf8'));
+t = t.replace(/  \['Build the call list and check itself'.*\n/, () => fs.readFileSync('step6_04.txt', 'utf8'));
 
 // ---------- JS: tabs 3 and 4 + CSV
-swap('// ---- tab 3: compare', '// ---- tabs', fs.readFileSync('v5_tabs.js', 'utf8'));
+swap('// ---- tab 3: compare', '// ---- tabs', fs.readFileSync('v5_tabs_04.js', 'utf8'));
 fs.writeFileSync('v5_template_04.html', t);
 
 const v1 = JSON.parse(fs.readFileSync('exp_data_04.json', 'utf8'));

@@ -13,6 +13,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { buildPriority } from './2-agent';
 import { addDays, BIG_OPERATORS, Dataset, diffDays, normalGap } from './common';
+import { CALLABLE_OPERATORS, NOT_ALLOWED_WHY } from './callable-operators';
 
 const OUT = path.join(__dirname, '..', 'out');
 const data: Dataset = JSON.parse(fs.readFileSync(path.join(OUT, 'dataset.json'), 'utf8'));
@@ -36,8 +37,16 @@ for (const v of data.visits) if (check.includes(v.day) && (!fz.has(v.bus) || v.d
 const fzLabel = (b: string) => (!fz.has(b) ? null : fz.get(b) === check[0] ? 'Arrived 2d ago' : `Missed (last ${fz.get(b)!.slice(8)}-${fz.get(b)!.slice(5, 7)})`);
 
 const start = new Set<string>([...fz.keys(), ...e.buses.map((b: any) => b.bus)]);
-const opItems = set.items.filter((i) => i.action === 'Operator call');
-const rolled = new Map(opItems.filter((i) => i.kind === 'losing_fleet' || i.kind === 'lost_operator').map((i) => [i.op, i]));
+for (const k of Object.keys(CALLABLE_OPERATORS)) if (!(data as any).operators?.[k]) console.warn(`WARNING: callable operator "${k}" not found in the data; check src/callable-operators.ts`);
+const callable = (op: string) => op in CALLABLE_OPERATORS;
+const allOpItems = set.items.filter((i) => i.action === 'Operator call');
+// Only operators on the callable list get an operator call.
+const opItems = allOpItems.filter((i) => callable(i.op));
+const isFleet = (i: any) => i.kind === 'losing_fleet' || i.kind === 'lost_operator';
+const rolled = new Map(opItems.filter(isFleet).map((i) => [i.op, i]));
+// Flagged for fleet loss but not callable -> their buses become driver calls.
+const blocked = new Map(allOpItems.filter((i) => isFleet(i) && !callable(i.op)).map((i) => [i.op, i]));
+const droppedOps = allOpItems.filter((i) => !callable(i.op)).map((i) => ({ op: i.op, opName: opName(i.op), kind: i.kind, score: i.score }));
 
 const regularsOf = new Map<string, number>();
 for (const p of Object.values(P)) if (p.category === 'regular') regularsOf.set(p.op, (regularsOf.get(p.op) || 0) + 1);
@@ -88,10 +97,12 @@ for (const bus of start) {
   const score = Math.round((raw / 110) * 100);
   const calc = `Priority: regularity ${pts.regularity} (${p.visits28} visits in 28d / 14 x 30) + loss ${pts.loss} (missed ${missed} due trip${missed === 1 ? '' : 's'}) + follow-up ${pts.followup} (${fuWhy}) + freshness ${pts.freshness} (${missed === 0 ? 'not stopped' : `last seen ${p.daysGone}d ago`})` +
     ` | Slot ${pts.slot} (${p.tier}, ${fmt(p.usualMin)}) | Operator ${pts.operator} (${opLabel(p.op)}) = ${raw} / 110 x 100 = ${score}`;
-  const why = missed === 0 ? (k >= p.cycle ? `Due tonight (every ${p.cycle}d, last ${k}d ago)` : `Not due yet (every ${p.cycle}d, last ${k}d ago)`)
+  const baseWhy = missed === 0 ? (k >= p.cycle ? `Due tonight (every ${p.cycle}d, last ${k}d ago)` : `Not due yet (every ${p.cycle}d, last ${k}d ago)`)
     : missed === 1 ? `Skipped 1 due trip (every ${p.cycle}d, last ${k}d ago)`
     : `${fuWhy[0].toUpperCase() + fuWhy.slice(1)}; missed ${missed} due trips, last seen ${p.lastSeen}`;
-  rows.push({ ...base, call: 'Driver call', kind, pts, score, calc, why });
+  const opBlocked = blocked.has(p.op);
+  const why = opBlocked ? `${NOT_ALLOWED_WHY}. ${baseWhy}` : baseWhy;
+  rows.push({ ...base, call: 'Driver call', kind, pts, score, calc, why, opBlocked });
 }
 
 const drivers = rows.filter((r) => r.call === 'Driver call').sort((a, b) => b.score - a.score || b.v28 - a.v28 || a.bus.localeCompare(b.bus));
@@ -102,9 +113,10 @@ const counts = {
   start: rows.length, fz: fz.size, model: e.buses.length,
   left: { arrived: left.filter((r) => r.out === 'arrived').length, snoozed: left.filter((r) => r.out === 'snoozed').length, new: left.filter((r) => r.out === 'new').length },
   opCalls: operators.length, opBuses: opBuses.length, drivers: drivers.length, covered: drivers.length + opBuses.length,
+  opBlockedBuses: drivers.filter((r) => r.opBlocked).length, droppedOpCalls: droppedOps.length,
   fzCovered: [...fz.keys()].filter((b) => rows.find((r) => r.bus === b && !r.out)).length,
 };
-fs.writeFileSync(path.join(OUT, `calllist-${D}.json`), JSON.stringify({ day: D, counts, drivers, opBuses, left, operators }));
+fs.writeFileSync(path.join(OUT, `calllist-${D}.json`), JSON.stringify({ day: D, counts, drivers, opBuses, left, operators, droppedOps }));
 
 // ---- SQL for public.t44_call_list (re-runnable: replaces that day's rows)
 const q = (s: any) => (s == null ? 'null' : `'${String(s).replace(/'/g, "''")}'`);
@@ -114,7 +126,7 @@ let rank = 0;
 const values = [
   ...operators.map((o) => [q(D), ++rank, q('operator_call'), q(OPKIND[o.kind] || o.kind), 'null', arr(o.covered), q(o.opName), o.score, q(o.calc), q(o.why),
     o.covered.some((b) => fz.has(b)) ? 'true' : 'false']),
-  ...drivers.map((b) => [q(D), ++rank, q('driver_call'), q(b.missed >= 2 ? `Missed ${b.missed} trips` : b.missed === 1 ? 'Skipped 1 trip' : 'Not missing'), q(b.bus), 'null',
+  ...drivers.map((b) => [q(D), ++rank, q('driver_call'), q(b.opBlocked ? 'Operator fleet loss (driver call)' : b.missed >= 2 ? `Missed ${b.missed} trips` : b.missed === 1 ? 'Skipped 1 trip' : 'Not missing'), q(b.bus), 'null',
     q(b.opName), b.score, q(b.calc), q(b.why), b.fz ? 'true' : 'false']),
 ].map((v) => `  (${v.join(', ')})`);
 const sql = `-- T44 call list for ${D}: ${operators.length} operator calls + ${drivers.length} driver calls
@@ -128,4 +140,5 @@ commit;
 `;
 fs.writeFileSync(path.join(OUT, `calllist-${D}.sql`), sql);
 console.log(`calllist-${D}: ${operators.length} operator calls (${opBuses.length} buses) + ${drivers.length} driver calls; left out ${left.length}; FleetZen ${counts.fzCovered}/${counts.fz} on our list`);
+if (droppedOps.length) console.log(`Not callable, so no operator call: ${droppedOps.map((o) => `${o.opName} (${o.kind})`).join(', ')}; ${counts.opBlockedBuses} of their buses moved to driver calls`);
 console.log(`SQL: out/calllist-${D}.sql`);
