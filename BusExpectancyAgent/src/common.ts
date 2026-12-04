@@ -13,7 +13,10 @@ export type Dataset = {
   operators: Record<string, string>; // operator key -> display name
   visits: Visit[];
   reasons: Reason[];
+  sales?: SalesDay[]; // terminal_daily_sales_report, used to learn slot weights
 };
+export type SalesSlot = { kind: string; label: string; buses: number | null; amount: number; lite_amount?: number };
+export type SalesDay = { day: string; slots: SalesSlot[] };
 
 // Mass holidays: not counted when working out gaps, due-days or rates.
 export const HOLIDAYS = new Set(['2026-11-07', '2026-11-08', '2026-11-09']);

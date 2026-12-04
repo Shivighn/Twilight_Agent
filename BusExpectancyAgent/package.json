@@ -6,8 +6,9 @@
     "dataset": "ts-node --transpile-only src/1-dataset.ts",
     "agent": "ts-node --transpile-only src/2-agent.ts",
     "run": "ts-node --transpile-only src/run.ts",
-    "daily": "npm run dataset && npm run run && npm run calllist",
-    "calllist": "ts-node --transpile-only src/4-call-list.ts"
+    "daily": "npm run dataset && npm run run && npm run calllist && npm run push",
+    "calllist": "ts-node --transpile-only src/4-call-list.ts",
+    "push": "ts-node --transpile-only src/5-push.ts"
   },
   "dependencies": {
     "dotenv": "^18.0.10",

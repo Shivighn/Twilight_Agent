@@ -13,7 +13,7 @@ This applies only to a **regular** bus (came on 4 or more days in the last 6 wee
 | 3 | **Follow-up gap** | Has anyone asked why, and what did they hear? | nobody asked → **20**; said "coming" but didn't come → **20**; operator decision, route changed or driver left → **20**; driver not reachable 3+ times → **15**; last reason over a week old → **10**; fresh reason on record → **0** |
 | 4 | **Freshness** | How recently it stopped | within 7 days → **10**, older → **5** |
 | 5 | **Operator size** | Small operators matter more per bus | big six (Flix, KSRTC, TGSRTC, IntrCity, APSRTC, KKRTC) → **2**; 10+ regular buses → **5**; smaller → **10** |
-| 6 | **Slot** | When it usually arrives | 8–10 PM peak → **10**; 10 PM–12 AM → **6**; before 8 PM → **6**; after 12 AM → **3** |
+| 6 | **Slot** | When it usually arrives | **Learned daily from revenue** (src/slot-weights.ts): sales per bus in the slot over the last 28 days of `terminal_daily_sales_report` (Sivapurna + T44 Lite) ÷ best slot's sales per bus × 10. Before 8 PM has too few buses, so it takes the 10 PM–12 AM weight. With no sales data: peak 10, 10 PM–12 AM 6, before 8 PM 6, after 12 AM 3. |
 
 The six add up to at most 110. **Score = total ÷ 110 × 100.**
 

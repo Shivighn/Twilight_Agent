@@ -51,6 +51,19 @@ async function main() {
        order by expected_day`,
       [FROM],
     );
+    // Night-slot sales per business day (Sivapurna + T44 Lite), used to learn slot weights.
+    let sales: { day: string; slots: any[] }[] = [];
+    try {
+      await c.query('savepoint s');
+      const r = await c.query(
+        `select report_date::text as day, slots from terminal_daily_sales_report where report_date >= $1::date order by report_date`,
+        [FROM],
+      );
+      sales = r.rows.map((x) => ({ day: x.day, slots: typeof x.slots === 'string' ? JSON.parse(x.slots) : x.slots || [] }));
+    } catch (err: any) {
+      await c.query('rollback to savepoint s');
+      console.warn(`Sales report not read (${err.message}); slot weights fall back to defaults.`);
+    }
     // Display name per operator key = its most common spelling.
     const names = new Map<string, Map<string, number>>();
     for (const v of visits.rows) {
@@ -69,13 +82,14 @@ async function main() {
       operators,
       visits: visits.rows.map((v) => ({ bus: v.bus, op: opKey(v.op), day: v.day, min: v.min })),
       reasons: reasons.rows,
+      sales,
     };
     const out = path.join(__dirname, '..', 'out');
     fs.mkdirSync(out, { recursive: true });
     fs.writeFileSync(path.join(out, 'dataset.json'), JSON.stringify(data));
     console.log(
       `dataset.json: ${data.visits.length} visits, ${new Set(data.visits.map((v) => v.bus)).size} buses, ` +
-        `${Object.keys(operators).length} operators, ${data.reasons.length} reasons, ${data.from} to ${data.to}`,
+        `${Object.keys(operators).length} operators, ${data.reasons.length} reasons, ${sales.length} sales days, ${data.from} to ${data.to}`,
     );
   } finally {
     await c.query('rollback');

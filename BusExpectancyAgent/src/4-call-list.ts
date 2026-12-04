@@ -14,6 +14,7 @@ import * as path from 'path';
 import { buildPriority } from './2-agent';
 import { addDays, BIG_OPERATORS, Dataset, diffDays, normalGap } from './common';
 import { CALLABLE_OPERATORS, NOT_ALLOWED_WHY } from './callable-operators';
+import { learnSlotWeights } from './slot-weights';
 
 const OUT = path.join(__dirname, '..', 'out');
 const data: Dataset = JSON.parse(fs.readFileSync(path.join(OUT, 'dataset.json'), 'utf8'));
@@ -52,7 +53,11 @@ const regularsOf = new Map<string, number>();
 for (const p of Object.values(P)) if (p.category === 'regular') regularsOf.set(p.op, (regularsOf.get(p.op) || 0) + 1);
 const opWeight = (op: string) => (BIG_OPERATORS.has(op) ? 2 : (regularsOf.get(op) || 0) >= 10 ? 5 : 10);
 const opLabel = (op: string) => (BIG_OPERATORS.has(op) ? 'big operator' : `${(regularsOf.get(op) || 0) >= 10 ? 'mid' : 'small'} operator, ${regularsOf.get(op) || 0} regular buses`);
-const SLOT: Record<string, number> = { Peak: 10, Normal: 6, Early: 6, Late: 3 };
+// Slot weights learned from the sales report (revenue per bus per slot), re-learned for every day.
+const SW = learnSlotWeights(data, D);
+const SLOT: Record<string, number> = SW.weights;
+const slotWhy = (tier: string) => (SW.learned ? `, ₹${SW.perTier[tier].perBus}/bus in sales` : ', default weight');
+console.log(SW.learned ? `Slot weights from ${SW.days} sales days (${SW.from} to ${SW.to}): ${Object.entries(SW.weights).map(([t, w]) => `${t} ${w}`).join(', ')}` : `No sales data before ${D}; default slot weights ${JSON.stringify(SW.weights)}`);
 
 const rows: any[] = [];
 for (const bus of start) {
@@ -93,10 +98,10 @@ for (const bus of start) {
     slot: SLOT[p.tier],
     operator: opWeight(p.op),
   };
-  const raw = Object.values(pts).reduce((a, b) => a + b, 0);
+  const raw = Math.round(Object.values(pts).reduce((a, b) => a + b, 0) * 10) / 10;
   const score = Math.round((raw / 110) * 100);
   const calc = `Priority: regularity ${pts.regularity} (${p.visits28} visits in 28d / 14 x 30) + loss ${pts.loss} (missed ${missed} due trip${missed === 1 ? '' : 's'}) + follow-up ${pts.followup} (${fuWhy}) + freshness ${pts.freshness} (${missed === 0 ? 'not stopped' : `last seen ${p.daysGone}d ago`})` +
-    ` | Slot ${pts.slot} (${p.tier}, ${fmt(p.usualMin)}) | Operator ${pts.operator} (${opLabel(p.op)}) = ${raw} / 110 x 100 = ${score}`;
+    ` | Slot ${pts.slot} (${p.tier}, ${fmt(p.usualMin)}${slotWhy(p.tier)}) | Operator ${pts.operator} (${opLabel(p.op)}) = ${raw} / 110 x 100 = ${score}`;
   const baseWhy = missed === 0 ? (k >= p.cycle ? `Due tonight (every ${p.cycle}d, last ${k}d ago)` : `Not due yet (every ${p.cycle}d, last ${k}d ago)`)
     : missed === 1 ? `Skipped 1 due trip (every ${p.cycle}d, last ${k}d ago)`
     : `${fuWhy[0].toUpperCase() + fuWhy.slice(1)}; missed ${missed} due trips, last seen ${p.lastSeen}`;
@@ -116,7 +121,7 @@ const counts = {
   opBlockedBuses: drivers.filter((r) => r.opBlocked).length, droppedOpCalls: droppedOps.length,
   fzCovered: [...fz.keys()].filter((b) => rows.find((r) => r.bus === b && !r.out)).length,
 };
-fs.writeFileSync(path.join(OUT, `calllist-${D}.json`), JSON.stringify({ day: D, counts, drivers, opBuses, left, operators, droppedOps }));
+fs.writeFileSync(path.join(OUT, `calllist-${D}.json`), JSON.stringify({ day: D, counts, drivers, opBuses, left, operators, droppedOps, slotWeights: SW }));
 
 // ---- SQL for public.t44_call_list (re-runnable: replaces that day's rows)
 const q = (s: any) => (s == null ? 'null' : `'${String(s).replace(/'/g, "''")}'`);

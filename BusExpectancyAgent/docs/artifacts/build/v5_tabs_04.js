@@ -85,12 +85,15 @@ const drawDrv = () => {
   const btn = $('drv-more').querySelector('button'); if (btn) btn.onclick = () => { dn = V.drivers.length; drawDrv(); };
 };
 drawDrv();
+const SW = V.slotWeights;
 $('legend').innerHTML = '<tr><th>Part</th><th>What it measures</th><th>Points</th></tr>' + [
   ['1. Priority: regularity', 'Visits in the last 28 days', 'visits ÷ 14 × 30, max 30'],
   ['1. Priority: missed trips', 'Due trips missed in a row', '0 → 0, 1 → 8, 2 → 15, 3 → 22, 4+ → 30'],
   ['1. Priority: follow-up', 'Only once 2+ trips are missed', 'nobody asked / said coming but didn\'t / operator decision → 20; not reachable 3+ times → 15; reason over a week old → 10; fresh reason → 0'],
   ['1. Priority: freshness', 'How recently it stopped', 'not missing → 0; stopped within 7 days → 10; older → 5'],
-  ['2. Slot', 'When it usually arrives', '8–10 PM → 10; 10 PM–12 AM or before 8 PM → 6; after 12 AM → 3'],
+  ['2. Slot', SW && SW.learned ? `When it usually arrives, weighted by sales per bus over the last ${SW.days} sales days (${SW.from} to ${SW.to}). Recomputed every day.` : 'When it usually arrives. Not learned from sales yet (sales report not loaded), so the default weights are used.',
+    SW && SW.learned ? [['Peak', '8–10 PM'], ['Normal', '10 PM–12 AM'], ['Late', 'after 12 AM'], ['Early', 'before 8 PM']].map(([t, l]) => `${l} → <b>${SW.weights[t]}</b> (${SW.perTier[t].note})`).join('; ')
+      : '8–10 PM → 10; 10 PM–12 AM or before 8 PM → 6; after 12 AM → 3'],
   ['3. Operator weight', 'Small operators matter more per bus', 'big six → 2; 10+ regular buses → 5; smaller → 10'],
   ['Score', 'All six added (max 110), scaled', 'total ÷ 110 × 100'],
 ].map((r) => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
