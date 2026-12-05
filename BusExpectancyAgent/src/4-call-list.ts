@@ -98,10 +98,14 @@ for (const bus of start) {
     slot: SLOT[p.tier],
     operator: opWeight(p.op),
   };
-  const raw = Math.round(Object.values(pts).reduce((a, b) => a + b, 0) * 10) / 10;
-  const score = Math.round((raw / 110) * 100);
+  // Slot is a MULTIPLIER, not an added part: urgency (out of 100) x slot factor (slot sales per bus / best slot's).
+  // So a late-night bus can't climb above peak buses however bad its other parts are.
+  const urgency = pts.regularity + pts.loss + pts.followup + pts.freshness + pts.operator; // max 100
+  const factor = pts.slot / 10;
+  const score = Math.round(urgency * factor);
   const calc = `Priority: regularity ${pts.regularity} (${p.visits28} visits in 28d / 14 x 30) + loss ${pts.loss} (missed ${missed} due trip${missed === 1 ? '' : 's'}) + follow-up ${pts.followup} (${fuWhy}) + freshness ${pts.freshness} (${missed === 0 ? 'not stopped' : `last seen ${p.daysGone}d ago`})` +
-    ` | Slot ${pts.slot} (${p.tier}, ${fmt(p.usualMin)}${slotWhy(p.tier)}) | Operator ${pts.operator} (${opLabel(p.op)}) = ${raw} / 110 x 100 = ${score}`;
+    ` + operator ${pts.operator} (${opLabel(p.op)}) = ${urgency} / 100` +
+    ` | x slot factor ${factor.toFixed(2)} (${p.tier}, ${fmt(p.usualMin)}${slotWhy(p.tier)}) = ${score}`;
   const baseWhy = missed === 0 ? (k >= p.cycle ? `Due tonight (every ${p.cycle}d, last ${k}d ago)` : `Not due yet (every ${p.cycle}d, last ${k}d ago)`)
     : missed === 1 ? `Skipped 1 due trip (every ${p.cycle}d, last ${k}d ago)`
     : `${fuWhy[0].toUpperCase() + fuWhy.slice(1)}; missed ${missed} due trips, last seen ${p.lastSeen}`;

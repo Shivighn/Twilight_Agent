@@ -15,7 +15,7 @@ This applies only to a **regular** bus (came on 4 or more days in the last 6 wee
 | 5 | **Operator size** | Small operators matter more per bus | big six (Flix, KSRTC, TGSRTC, IntrCity, APSRTC, KKRTC) → **2**; 10+ regular buses → **5**; smaller → **10** |
 | 6 | **Slot** | When it usually arrives | **Learned daily from revenue** (src/slot-weights.ts): sales per bus in the slot over the last 28 days of `terminal_daily_sales_reports` (Sivapurna + T44 Lite) ÷ best slot's sales per bus × 10. Before 8 PM has too few buses, so it takes the 10 PM–12 AM weight. With no sales data: peak 10, 10 PM–12 AM 6, before 8 PM 6, after 12 AM 3. |
 
-The six add up to at most 110. **Score = total ÷ 110 × 100.**
+**Since 5 Dec 2026 the slot multiplies instead of adding.** Urgency = regularity + loss + follow-up + freshness + operator size (max 100). **Score = urgency × slot factor**, where slot factor = slot weight ÷ 10, i.e. the slot's sales per bus ÷ the best slot's (about Peak 1.0, 10 PM–12 AM 0.48, after 12 AM 0.16). With addition, the slot was only 10 of 110 points and late-night buses with many missed trips topped the list; multiplying keeps them below peak buses.
 
 **Example: KA51AM6789 (Vikram), score 76**
 
