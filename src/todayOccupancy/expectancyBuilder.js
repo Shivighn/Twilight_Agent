@@ -14,6 +14,7 @@
 // file it already expects, in the exact shape it already parses.
 
 const axios = require('axios');
+const { authedGet } = require('../utils/fleetzenSession');
 const config = require('../config');
 const logger = require('../utils/logger');
 
@@ -35,7 +36,7 @@ function formatLastCheckIn(iso) {
 }
 
 async function fetchMissedBusNumbers() {
-  const { data } = await axios.get(config.todayOccupancy.missedBusesUrl, { timeout: 30000 });
+  const { data } = await authedGet(config.todayOccupancy.missedBusesUrl, { timeout: 30000 });
   const rows = data.rows || [];
   const numbers = [...new Set(rows.map((r) => r.bus_number).filter(Boolean))];
   logger.info(`[TodayOccupancy] missed-buses: ${rows.length} row(s), ${numbers.length} distinct bus number(s)`);

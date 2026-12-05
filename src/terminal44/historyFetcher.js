@@ -1,6 +1,7 @@
 const axios = require('axios');
 const config = require('../config');
 const logger = require('../utils/logger');
+const { authedGet } = require('../utils/fleetzenSession');
 
 // Case-insensitive substring match, not exact equality — tolerates the
 // operator name coming back with different spacing/casing ("IntrCity
@@ -62,7 +63,7 @@ async function fetchDepartedHistory(dateStr, operatorFilter = OPERATOR_FILTER) {
 
   let response;
   try {
-    response = await axios.get(url, { params: { from: dateStr, to: dateStr }, timeout: 30000 });
+    response = await authedGet(url, { params: { from: dateStr, to: dateStr }, timeout: 30000 });
   } catch (err) {
     const detail = err.response
       ? `HTTP ${err.response.status} ${JSON.stringify(err.response.data)}`
