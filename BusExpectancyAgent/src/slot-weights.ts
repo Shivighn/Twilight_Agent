@@ -1,7 +1,7 @@
 /*
  * Slot weights learned from revenue, re-learned every day.
  *
- * From terminal_daily_sales_report (last 28 report days before the target day):
+ * From terminal_daily_sales_reports (last 28 report days before the target day):
  *   revenue per bus in a slot = (Sivapurna amount + T44 Lite amount) / buses that stopped in it
  *   weight = 10 x (that slot's revenue per bus / best slot's revenue per bus), 1 decimal, at least 1
  * Report slots -> our tiers: 6-8 / 7-8 PM = Early, 8-9 + 9-10 PM = Peak, 10-11 + 11-12 = Normal, After 12 AM = Late.

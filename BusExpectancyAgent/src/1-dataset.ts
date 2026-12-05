@@ -56,7 +56,7 @@ async function main() {
     try {
       await c.query('savepoint s');
       const r = await c.query(
-        `select report_date::text as day, slots from terminal_daily_sales_report where report_date >= $1::date order by report_date`,
+        `select report_date::text as day, slots from terminal_daily_sales_reports where report_date >= $1::date order by report_date`,
         [FROM],
       );
       sales = r.rows.map((x) => ({ day: x.day, slots: typeof x.slots === 'string' ? JSON.parse(x.slots) : x.slots || [] }));

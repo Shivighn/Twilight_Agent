@@ -301,8 +301,8 @@ export function buildPriority(data: Dataset, D: string): PrioritySet {
     });
   }
 
-  const ORDER = { 'Operator call': 0, 'Call driver': 1 };
-  items.sort((a, b) => ORDER[a.action] - ORDER[b.action] || b.score - a.score ||
+  // Rank = score order across both call types (operator calls are not forced to the top).
+  items.sort((a, b) => b.score - a.score ||
     (profiles[b.bus ?? '']?.visits28 ?? 0) - (profiles[a.bus ?? '']?.visits28 ?? 0) || (a.bus ?? a.op).localeCompare(b.bus ?? b.op));
 
   const lostBuses = regulars

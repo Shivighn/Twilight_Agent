@@ -13,7 +13,7 @@ export type Dataset = {
   operators: Record<string, string>; // operator key -> display name
   visits: Visit[];
   reasons: Reason[];
-  sales?: SalesDay[]; // terminal_daily_sales_report, used to learn slot weights
+  sales?: SalesDay[]; // terminal_daily_sales_reports, used to learn slot weights
 };
 export type SalesSlot = { kind: string; label: string; buses: number | null; amount: number; lite_amount?: number };
 export type SalesDay = { day: string; slots: SalesSlot[] };
