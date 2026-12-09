@@ -288,4 +288,30 @@ async function resolveGroupJidByName(name) {
   return null;
 }
 
-module.exports = { startWhatsApp, sendToChat, resolveGroupJidByName };
+// Resolve a group by name and send to it, retrying when the WhatsApp socket
+// is momentarily down ("Connection Closed" / not_connected / a reconnect in
+// progress). Without this a scheduled report built at the exact moment of a
+// disconnect was simply lost (Today's Occupancy, 6 Dec 2026).
+// Returns { jid, id }; throws after the last attempt.
+async function sendToGroupWithRetry(groupName, content, { tag = '[WA]', attempts = 5, waitMs = 60000 } = {}) {
+  let lastErr;
+  for (let i = 1; i <= attempts; i++) {
+    try {
+      const jid = await resolveGroupJidByName(groupName);
+      if (!jid) throw new Error(`Could not find WhatsApp group "${groupName}"${currentSock ? '' : ' (not connected)'}`);
+      const res = await sendToChat(jid, content);
+      if (!res.success) throw new Error(`Send failed: ${res.error}`);
+      if (i > 1) logger.info(`${tag} Sent on attempt ${i}`);
+      return { jid, id: res.id };
+    } catch (err) {
+      lastErr = err;
+      if (i < attempts) {
+        logger.warn(`${tag} Send attempt ${i}/${attempts} failed (${err.message}) — retrying in ${waitMs / 1000}s`);
+        await new Promise((r) => setTimeout(r, waitMs));
+      }
+    }
+  }
+  throw new Error(`${tag} ${lastErr.message} (after ${attempts} attempts)`);
+}
+
+module.exports = { startWhatsApp, sendToChat, resolveGroupJidByName, sendToGroupWithRetry };

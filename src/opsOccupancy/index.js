@@ -13,7 +13,7 @@ const util = require('util');
 const execFile = util.promisify(require('child_process').execFile);
 const config = require('../config');
 const logger = require('../utils/logger');
-const { sendToChat, resolveGroupJidByName } = require('../whatsapp/client');
+const { sendToGroupWithRetry } = require('../whatsapp/client');
 const { istDateString } = require('../terminal44/dateFormat');
 
 const REPO_ROOT = path.join(__dirname, '..', '..');
@@ -59,21 +59,20 @@ async function runOnce() {
   const pngBuffer = fs.readFileSync(pngPath);
 
   const { whatsappGroupId } = config.opsOccupancy;
-  const jid = await resolveGroupJidByName(whatsappGroupId);
-  if (!jid) throw new Error(`[OpsOccupancy] Could not find WhatsApp group "${whatsappGroupId}"`);
+  const { jid } = await sendToGroupWithRetry(
+    whatsappGroupId,
+    {
+      document: csvBuffer,
+      fileName: path.basename(csvPath),
+      mimetype: 'text/csv',
+      caption: `Ops Occupancy (Flix/IntrCity/Zing): ${dateStr}`,
+    },
+    { tag: '[OpsOccupancy]' }
+  );
   logger.info(`[OpsOccupancy] Resolved WhatsApp group "${whatsappGroupId}" -> ${jid}`);
 
-  const csvResult = await sendToChat(jid, {
-    document: csvBuffer,
-    fileName: path.basename(csvPath),
-    mimetype: 'text/csv',
-    caption: `Ops Occupancy (Flix/IntrCity/Zing): ${dateStr}`,
-  });
-  if (!csvResult.success) throw new Error(`[OpsOccupancy] CSV send failed: ${csvResult.error}`);
-
   // Separate message, same convention as terminal44's CSV + snapshot image.
-  const pngResult = await sendToChat(jid, { image: pngBuffer });
-  if (!pngResult.success) throw new Error(`[OpsOccupancy] Image send failed: ${pngResult.error}`);
+  await sendToGroupWithRetry(whatsappGroupId, { image: pngBuffer }, { tag: '[OpsOccupancy]' });
 
   logger.info(`[OpsOccupancy] Sent ${path.basename(csvPath)} and ${path.basename(pngPath)} for ${dateStr}`);
   return { dateStr, sent: true };

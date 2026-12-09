@@ -14,7 +14,33 @@ const util = require('util');
 const execFile = util.promisify(require('child_process').execFile);
 const config = require('../config');
 const logger = require('../utils/logger');
-const { sendToChat, resolveGroupJidByName } = require('../whatsapp/client');
+const { sendToGroupWithRetry } = require('../whatsapp/client');
+const { buildTableImage } = require('../utils/tableImage');
+
+// Minimal CSV reader (quoted fields, "" escapes) for the snapshot image.
+function parseCsv(text) {
+  const rows = [];
+  let row = [], field = '', q = false;
+  const s = text.replace(/^﻿/, '');
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) {
+      if (c === '"' && s[i + 1] === '"') { field += '"'; i++; }
+      else if (c === '"') q = false;
+      else field += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(field); field = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && s[i + 1] === '\n') i++;
+      row.push(field); field = '';
+      if (row.some((v) => v !== '')) rows.push(row);
+      row = [];
+    } else field += c;
+  }
+  row.push(field);
+  if (row.some((v) => v !== '')) rows.push(row);
+  return rows;
+}
 const { istDateString } = require('../terminal44/dateFormat');
 const { buildExpectancyList } = require('./expectancyBuilder');
 
@@ -74,17 +100,31 @@ async function runOnce() {
   const avgLine = avgMatch ? `\nAvg Occupancy: ${avgMatch[1]}` : '';
 
   const { whatsappGroupId } = config.todayOccupancy;
-  const jid = await resolveGroupJidByName(whatsappGroupId);
-  if (!jid) throw new Error(`[TodayOccupancy] Could not find WhatsApp group "${whatsappGroupId}"`);
+  const { jid } = await sendToGroupWithRetry(
+    whatsappGroupId,
+    {
+      document: csvBuffer,
+      fileName: path.basename(csvPath),
+      mimetype: 'text/csv',
+      caption: `Today's Expected Occupancy & ASP: ${dateStr}${avgLine}`,
+    },
+    { tag: '[TodayOccupancy]' }
+  );
   logger.info(`[TodayOccupancy] Resolved WhatsApp group "${whatsappGroupId}" -> ${jid}`);
 
-  const result = await sendToChat(jid, {
-    document: csvBuffer,
-    fileName: path.basename(csvPath),
-    mimetype: 'text/csv',
-    caption: `Today's Expected Occupancy & ASP: ${dateStr}${avgLine}`,
-  });
-  if (!result.success) throw new Error(`[TodayOccupancy] Send failed: ${result.error}`);
+  // Snapshot of the CSV as an image, for people who won't open the file —
+  // same as the other automated reports. A render failure must not hide that
+  // the CSV itself was sent, so it is logged, not thrown.
+  try {
+    const [headers, ...rows] = parseCsv(csvBuffer.toString('utf8'));
+    if (headers && rows.length) {
+      const image = await buildTableImage(headers, rows);
+      await sendToGroupWithRetry(whatsappGroupId, { image }, { tag: '[TodayOccupancy]' });
+      logger.info(`[TodayOccupancy] Sent snapshot image (${rows.length} rows)`);
+    }
+  } catch (err) {
+    logger.error(`[TodayOccupancy] Snapshot image not sent: ${err.message}`);
+  }
 
   logger.info(`[TodayOccupancy] Sent ${path.basename(csvPath)} for ${dateStr}`);
   return { dateStr, sent: true };
