@@ -14,6 +14,7 @@ const { startTrugoReportScheduler } = require('./trugoReport/scheduler');
 const { startOpsOccupancyScheduler } = require('./opsOccupancy/scheduler');
 const { startComplianceDocsScheduler } = require('./complianceDocs/scheduler');
 const { startDriverLicenseScheduler } = require('./driverLicense/scheduler');
+const { startInspectionRemindersScheduler } = require('./inspectionReminders/scheduler');
 const logger = require('./utils/logger');
 const config = require('./config');
 
@@ -68,6 +69,7 @@ startTrugoReportScheduler();
 startOpsOccupancyScheduler();
 startComplianceDocsScheduler();
 startDriverLicenseScheduler();
+startInspectionRemindersScheduler();
 
 process.on('SIGINT', () => {
   logger.info('Shutting down...');

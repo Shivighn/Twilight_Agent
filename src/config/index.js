@@ -196,6 +196,16 @@ const config = {
     pythonBin: process.env.OPS_OCCUPANCY_PYTHON_BIN || 'python3',
     whatsappGroupId: process.env.OPS_OCCUPANCY_WHATSAPP_GROUP_ID || 'Agent Testing group',
   },
+  // Inspection reminders (src/inspectionReminders/): pending (still Scheduled)
+  // Post-Trip inspections of yesterday at noon, Pre-Trip of today at 9:30 PM.
+  // Disabled while INSPECTION_WA_GROUP is empty.
+  inspection: {
+    whatsappGroup: (process.env.INSPECTION_WA_GROUP || '').trim(),
+    timezone: process.env.INSPECTION_TIMEZONE || 'Asia/Kolkata',
+    morningCron: process.env.INSPECTION_MORNING_CRON || '0 12 * * *',
+    eveningCron: process.env.INSPECTION_EVENING_CRON || '30 21 * * *',
+    mentionNumbers: (process.env.INSPECTION_MENTION_NUMBERS || '').split(',').map((s) => s.trim()).filter(Boolean),
+  },
   // Weekly list of ACTIVE drivers whose licence is expired or expires within
   // `withinDays` (src/driverLicense/). Reads the drivers table, main Supabase.
   driverLicense: {
