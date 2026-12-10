@@ -58,7 +58,7 @@ from playwright.async_api import async_playwright
 
 load_dotenv()
 
-LOGIN_URL = "https://ops-partners.intrcity.com/bus_providers/sign_in"
+LOGIN_URL = "https://ops-partners.intrcity.com/bus_provider_users/sign_in"
 DATA_URL = "https://ops-partners-reports.intrcity.com/nps-report"
 QUESTION_REPORT_URL = "https://ops-partners-reports.intrcity.com/nps-question-report"
 DASHBOARD_URL_GLOB = "**/dashboard/index"
@@ -751,8 +751,8 @@ async def login(page) -> None:
     if "/dashboard" in page.url:
         print(f"[{ts}] main-subdomain session still valid, skipping form fill")
     else:
-        await page.fill("#bus_provider_contact", BUS_CONTACT)
-        await page.fill("#bus_provider_password", BUS_PASSWORD)
+        await page.fill("#bus_provider_user_contact", BUS_CONTACT)
+        await page.fill("#bus_provider_user_password", BUS_PASSWORD)
         await page.click('input[type="submit"]')
         await page.wait_for_url(DASHBOARD_URL_GLOB, timeout=15000)
         print(f"[{ts}] logged in")
@@ -1126,8 +1126,9 @@ async def main() -> int:
 
     exit_code = 0
     async with async_playwright() as p:
-        browser = await p.chromium.launch(headless=True)
-        context = await browser.new_context()
+        browser = await p.chromium.launch(headless=True, channel="chromium", args=["--disable-blink-features=AutomationControlled"])
+        context = await browser.new_context(user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+        await context.add_init_script("Object.defineProperty(navigator,'webdriver',{get:()=>undefined})")
         page = await context.new_page()
         try:
             await login(page)

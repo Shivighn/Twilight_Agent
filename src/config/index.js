@@ -196,6 +196,19 @@ const config = {
     pythonBin: process.env.OPS_OCCUPANCY_PYTHON_BIN || 'python3',
     whatsappGroupId: process.env.OPS_OCCUPANCY_WHATSAPP_GROUP_ID || 'Agent Testing group',
   },
+  // Weekly list of ACTIVE drivers whose licence is expired or expires within
+  // `withinDays` (src/driverLicense/). Reads the drivers table, main Supabase.
+  driverLicense: {
+    enabled: (process.env.DRIVER_LICENSE_ENABLED || 'false').toLowerCase() === 'true',
+    cron: process.env.DRIVER_LICENSE_CRON || '0 10 * * 1', // Monday 10:00 IST
+    withinDays: parseInt(process.env.DRIVER_LICENSE_WITHIN_DAYS || '15', 10),
+    whatsappGroupId: process.env.DRIVER_LICENSE_WHATSAPP_GROUP_ID || 'Agent Testing group',
+    // Tagged at the bottom: WhatsApp numbers with country code, e.g. 9198xxxxxxxx.
+    tags: [
+      { name: 'Anudeep', number: process.env.ANUDEEP_WHATSAPP_ID || '' },
+      { name: 'Uday', number: process.env.UDAY_WHATSAPP_ID || '' },
+    ],
+  },
   // Compliance document expiry reminders (src/complianceDocs/). Reads the
   // main Supabase project (SUPABASE_URL) — table/column names via env.
   complianceDocs: {
