@@ -16,6 +16,7 @@ const config = require('../config');
 const logger = require('../utils/logger');
 const { sendToGroupWithRetry } = require('../whatsapp/client');
 const { buildTableImage } = require('../utils/tableImage');
+const { buildRows, saveDay } = require('./store');
 
 // Minimal CSV reader (quoted fields, "" escapes) for the snapshot image.
 function parseCsv(text) {
@@ -98,6 +99,17 @@ async function runOnce() {
   // same WhatsApp message as the CSV rather than as a separate send.
   const avgMatch = stdout.match(/AVG OCCUPANCY: ([\d.]+%.*)/);
   const avgLine = avgMatch ? `\nAvg Occupancy: ${avgMatch[1]}` : '';
+
+  // Store the day's rows in the T44 database (public.t44_todays_occupancy_dailyreport_data)
+  // BEFORE sending, so a WhatsApp failure never loses the data. A database
+  // failure is logged and never blocks the WhatsApp report.
+  try {
+    const { rows, skipped } = buildRows(parseCsv(csvBuffer.toString('utf8')), dateStr);
+    const saved = await saveDay(dateStr, rows);
+    logger.info(`[TodayOccupancy] Saved ${saved} bus row(s) to t44_todays_occupancy_dailyreport_data for ${dateStr}${skipped ? ` (${skipped} unreadable row(s) skipped)` : ''}`);
+  } catch (err) {
+    logger.error(`[TodayOccupancy] Could not save to t44_todays_occupancy_dailyreport_data: ${err.message}`);
+  }
 
   const { whatsappGroupId } = config.todayOccupancy;
   const { jid } = await sendToGroupWithRetry(
