@@ -15,6 +15,7 @@ const { startOpsOccupancyScheduler } = require('./opsOccupancy/scheduler');
 const { startComplianceDocsScheduler } = require('./complianceDocs/scheduler');
 const { startDriverLicenseScheduler } = require('./driverLicense/scheduler');
 const { startInspectionRemindersScheduler } = require('./inspectionReminders/scheduler');
+const { startFlixPlanScheduler } = require('./flixPlan/scheduler');
 const logger = require('./utils/logger');
 const config = require('./config');
 
@@ -70,6 +71,7 @@ startOpsOccupancyScheduler();
 startComplianceDocsScheduler();
 startDriverLicenseScheduler();
 startInspectionRemindersScheduler();
+startFlixPlanScheduler();
 
 process.on('SIGINT', () => {
   logger.info('Shutting down...');

@@ -16,7 +16,7 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
-import { addDays, addNormal, Dataset, diffDays, HOLIDAYS, isNormal, median, normalGap, SLOTS, slotOf, tierOf } from './common';
+import { addDays, addNormal, Dataset, diffDays, HOLIDAYS, isNormal, median, normalGap, SLOTS, slotOf, tierOf, weekday } from './common';
 import { buildPriority, classifyReason, PrioritySet } from './2-agent';
 
 export type BusChance = {
@@ -100,6 +100,24 @@ export function buildExpectancy(data: Dataset, pri: PrioritySet, D: string): Exp
     return (r.hit + prior * POOL) / (r.n + POOL);
   };
 
+  // "Coming tomorrow" promises: how often a bus that did NOT come on the day
+  // and promised a later day actually came on that promised day. Learned
+  // from the last LOOKBACK days before D, re-learned every run, pulled
+  // towards PROMISE_PRIOR (worth PROMISE_PRIOR_N promises) while data is thin.
+  const PROMISE_PRIOR = 0.25, PROMISE_PRIOR_N = 10;
+  const cameOn = new Set(visits.map((v) => `${v.bus}|${v.day}`));
+  let promises = 0, kept = 0;
+  for (const r of data.reasons) {
+    if (r.day >= D || diffDays(r.day, D) > LOOKBACK) continue;
+    const c = classifyReason(r.code, r.note);
+    if (c.kind !== 'coming_tomorrow' || cameOn.has(`${r.bus}|${r.day}`)) continue;
+    const P = addDays(r.day, c.days?.length ? ((c.days[0] - weekday(r.day) + 7) % 7 || 7) : 1);
+    if (P >= D || !isNormal(P)) continue; // promised day not over yet / holiday
+    promises++;
+    if (cameOn.has(`${r.bus}|${P}`)) kept++;
+  }
+  const promiseRate = (kept + PROMISE_PRIOR * PROMISE_PRIOR_N) / (promises + PROMISE_PRIOR_N);
+
   // Tonight's reasons, recorded for day D itself.
   const tonight = new Map<string, ReturnType<typeof classifyReason>>();
   for (const r of data.reasons) if (r.day === D) tonight.set(r.bus, classifyReason(r.code, r.note));
@@ -142,7 +160,14 @@ export function buildExpectancy(data: Dataset, pri: PrioritySet, D: string): Exp
       if (set[r.kind] != null) { p = set[r.kind]!; why = `reason tonight: ${r.kind.replace('_', ' ')}`; calc += ` Reason recorded for tonight (${r.kind.replace('_', ' ')}) sets it to ${pc(p)}.`; }
     }
     const a = action.get(bus);
-    if (prof?.snoozedUntil && prof.snoozedUntil >= D && !r) { p = Math.min(p, 0.1); why = `snoozed: ${prof.snoozeWhy}`; calc += ` Snoozed by a recorded reason (${prof.snoozeWhy}) until ${prof.snoozedUntil}, so capped at 10%.`; }
+    const promisedTonight = prof?.promisedDay === D && !r;
+    if (promisedTonight) {
+      // Tonight is the day the driver promised: expected, at the learned promise-kept rate (not the snooze cap).
+      p = promiseRate;
+      why = `promised to come today` + (prof!.promiseNote ? ` ("${prof!.promiseNote}")` : '');
+      calc += ` Driver promised tonight` + (prof!.promiseNote ? ` ("${prof!.promiseNote}")` : '') +
+        `: promises like this were kept ${kept} of ${promises} times in the last ${LOOKBACK} days, blended with ${pc(PROMISE_PRIOR)} worth ${PROMISE_PRIOR_N} promises = ${pc(promiseRate)}.`;
+    } else if (prof?.snoozedUntil && prof.snoozedUntil >= D && !r) { p = Math.min(p, 0.1); why = `snoozed: ${prof.snoozeWhy}`; calc += ` Snoozed by a recorded reason (${prof.snoozeWhy}) until ${prof.snoozedUntil}, so capped at 10%.`; }
     if (a?.action === 'Operator call') { p = Math.min(p, 0.03); why = `operator ${a.kind.replace('_', ' ')}`; calc += ` Its operator has an operator call (${a.kind.replace('_', ' ')}), so capped at 3%.`; }
     const usualMin = median((minsOf.get(bus) ?? []).slice(-10));
     buses.push({

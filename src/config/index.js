@@ -196,6 +196,13 @@ const config = {
     pythonBin: process.env.OPS_OCCUPANCY_PYTHON_BIN || 'python3',
     whatsappGroupId: process.env.OPS_OCCUPANCY_WHATSAPP_GROUP_ID || 'Agent Testing group',
   },
+  // Morning "Flix plan vs Terminal 44" message (src/flixPlan/): yesterday's
+  // planned Flix buses (data/flix_plan/<YYYY-MM>.json) vs who came.
+  flixPlan: {
+    enabled: (process.env.FLIX_PLAN_ENABLED || 'false').toLowerCase() === 'true',
+    runTime: process.env.FLIX_PLAN_RUN_TIME || '09:00', // HH:mm IST
+    whatsappGroupId: process.env.FLIX_PLAN_WHATSAPP_GROUP_ID || 'Agent Testing group',
+  },
   // Inspection reminders (src/inspectionReminders/): pending (still Scheduled)
   // Post-Trip inspections of yesterday at noon, Pre-Trip of today at 9:30 PM.
   // Disabled while INSPECTION_WA_GROUP is empty.

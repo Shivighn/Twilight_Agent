@@ -64,6 +64,7 @@ export type BusProfile = {
   status: 'arrived_recently' | 'skipped_one' | 'stopping' | 'lost' | 'gone_long';
   reasonsSince: { day: string; kind: ReasonKind; note: string | null }[];
   snoozedUntil?: string; snoozeWhy?: string;
+  promisedDay?: string; promiseNote?: string; // driver said "coming tomorrow" / "coming on <day>": the day it was promised for
 };
 export type Item = {
   action: 'Operator call' | 'Call driver';
@@ -141,6 +142,7 @@ export function buildPriority(data: Dataset, D: string): PrioritySet {
         : last.kind === 'weekly' ? addDays(last.day, 7)
         : undefined;
       if (until && until >= D) {
+        if (last.kind === 'coming_tomorrow') { p.promisedDay = until; p.promiseNote = last.note?.trim() || undefined; }
         p.snoozedUntil = until;
         p.snoozeWhy = last.kind.replace('_', ' ') + (last.note ? ` ("${last.note.trim()}")` : '');
         if (category === 'regular' && missed >= 2) snoozed.push({ bus, op, until, why: p.snoozeWhy });
