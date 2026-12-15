@@ -1,0 +1,127 @@
+{
+ "kinds": {
+  "not_reachable": {
+   "n": 2281,
+   "ignored": 1067
+  },
+  "coming": {
+   "n": 1833,
+   "ignored": 1315
+  },
+  "coming_tomorrow": {
+   "n": 232,
+   "ignored": 102
+  },
+  "other": {
+   "n": 168,
+   "ignored": 53
+  },
+  "leave": {
+   "n": 297,
+   "ignored": 117
+  },
+  "weekly": {
+   "n": 34,
+   "ignored": 12
+  },
+  "halt": {
+   "n": 186,
+   "ignored": 15
+  },
+  "route_changed": {
+   "n": 116,
+   "ignored": 28
+  },
+  "opposite_route": {
+   "n": 451,
+   "ignored": 155
+  },
+  "commercial": {
+   "n": 30,
+   "ignored": 6
+  },
+  "driver_resigned": {
+   "n": 5,
+   "ignored": 3
+  },
+  "replacement": {
+   "n": 8,
+   "ignored": 2
+  }
+ },
+ "sameDay": [
+  {
+   "bus": "TG09U2828",
+   "op": "Mythri",
+   "kind": "opposite_route",
+   "note": "Opp"
+  },
+  {
+   "bus": "KA59A8888",
+   "op": "SOHAN Tours & Travels",
+   "kind": "opposite_route",
+   "note": "Opp"
+  },
+  {
+   "bus": "KA57F6389",
+   "op": "KSRTC",
+   "kind": "coming_tomorrow",
+   "note": "Tomorrow"
+  },
+  {
+   "bus": "BR06PH3988",
+   "op": "Vijay Laxmi",
+   "kind": "other",
+   "note": "Scolding for not giving money after 11"
+  },
+  {
+   "bus": "TG09U2224",
+   "op": "Mythri",
+   "kind": "route_changed",
+   "note": null
+  },
+  {
+   "bus": "MH12YB4545",
+   "op": "Go tour & travels",
+   "kind": "replacement",
+   "note": "Other bus will come"
+  },
+  {
+   "bus": "NL01B3722",
+   "op": "Mythri",
+   "kind": "other",
+   "note": "Today late hours"
+  },
+  {
+   "bus": "MH12XN9594",
+   "op": "Go tour & travels",
+   "kind": "coming_tomorrow",
+   "note": "Tomorrow"
+  },
+  {
+   "bus": "KA57F5382",
+   "op": "KSRTC",
+   "kind": "coming_tomorrow",
+   "note": "Tomorrow"
+  },
+  {
+   "bus": "KA57F1620",
+   "op": "KSRTC",
+   "kind": "opposite_route",
+   "note": "Opp"
+  }
+ ],
+ "causes": {
+  "AP39WV6006": "Rhythm every 7 → every 2 days",
+  "KA57F3882": "Note \"Driver will only comes Thursday and sunday\" (2026-10-14) was given on a night the bus came; now ignored, so its rhythm is read from visits: every 7 → every 2 days",
+  "KA57F3895": "Note \"Thursday and Monday only\" (2026-10-14) was given on a night the bus came; now ignored, so its rhythm is read from visits: every 7 → every 2 days",
+  "KA57F3911": "Note \"Only Thursday and sunday\" (2026-10-13) was given on a night the bus came; now ignored, so its rhythm is read from visits: every 7 → every 2 days",
+  "KA57F3912": "Note \"Tuesday and Saturday will come\" (2026-10-18) was given on a night the bus came; now ignored, so its rhythm is read from visits: every 7 → every 2 days",
+  "KA57F3940": "Note \"Monday and Thursday only\" (2026-10-20) was given on a night the bus came; now ignored, so its rhythm is read from visits: every 7 → every 2 days",
+  "KA57F4237": "Note \"Weekly twice only shift will come on Friday\" (2026-10-07) was given on a night the bus came; now ignored, so its rhythm is read from visits: every 7 → every 3 days",
+  "KA57F5380": "Note \"Driver only Friday and monday\" (2026-10-08) was given on a night the bus came; now ignored, so its rhythm is read from visits: every 7 → every 2 days",
+  "KA57F5383": "Note \"Only Wednesday and Sunday\" (2026-10-16) was given on a night the bus came; now ignored, so its rhythm is read from visits: every 7 → every 2 days",
+  "KA57F6668": "Note \"Thursday only\" (2026-10-23) was given on a night the bus came; now ignored, so its rhythm is read from visits: every 7 → every 2 days",
+  "TS09Z8104": "Note \"Wednesday only\" (2026-11-06) was given on a night the bus came; now ignored, so its rhythm is read from visits: every 7 → every 2 days"
+ }
+}

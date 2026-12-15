@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Stage 3 â€” expectancy. From the dataset, the agent's priority set and a day D,
  * using only data BEFORE D, it predicts tonight:
  *   - each bus seen in the last 14 days: its chance of coming, usual time, slot, confidence;
@@ -17,7 +17,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { addDays, addNormal, Dataset, diffDays, HOLIDAYS, isNormal, median, normalGap, SLOTS, slotOf, tierOf, weekday } from './common';
-import { buildPriority, classifyReason, PrioritySet } from './2-agent';
+import { buildPriority, classifyReason, PrioritySet, usableReasons } from './2-agent';
 
 export type BusChance = {
   bus: string; op: string; chance: number; usualMin: number; slot: number; confidence: 'High' | 'Medium' | 'Low';
@@ -107,14 +107,15 @@ export function buildExpectancy(data: Dataset, pri: PrioritySet, D: string): Exp
   const PROMISE_PRIOR = 0.25, PROMISE_PRIOR_N = 10;
   const cameOn = new Set(visits.map((v) => `${v.bus}|${v.day}`));
   let promises = 0, kept = 0;
-  for (const r of data.reasons) {
-    if (r.day >= D || diffDays(r.day, D) > LOOKBACK) continue;
+  for (const r of usableReasons(data, D)) {
+    if (diffDays(r.day, D) > LOOKBACK) continue;
     const c = classifyReason(r.code, r.note);
     if (c.kind !== 'coming_tomorrow' || cameOn.has(`${r.bus}|${r.day}`)) continue;
     const P = addDays(r.day, c.days?.length ? ((c.days[0] - weekday(r.day) + 7) % 7 || 7) : 1);
     if (P >= D || !isNormal(P)) continue; // promised day not over yet / holiday
     promises++;
-    if (cameOn.has(`${r.bus}|${P}`)) kept++;
+    // Kept = came on the promised day or earlier (a bus that comes a day early kept its word too).
+    for (let d = addDays(r.day, 1); d <= P; d = addDays(d, 1)) if (cameOn.has(`${r.bus}|${d}`)) { kept++; break; }
   }
   const promiseRate = (kept + PROMISE_PRIOR * PROMISE_PRIOR_N) / (promises + PROMISE_PRIOR_N);
 

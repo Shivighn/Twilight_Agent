@@ -66,6 +66,10 @@ When an operator gets an operator call, its stopped buses are **not** listed aga
 - Buses that skipped just one trip (normal)
 - New buses, first seen within the last 14 days
 - One-off buses with 1–2 visits
-- Buses snoozed by a recorded reason (leave, halt, opposite route)
+- Buses snoozed by a recorded reason (leave, halt, opposite route), only for nights the bus did not come
+
+**Reasons from nights the bus came (since 11 Dec 2026).** A reason recorded for a day on which the bus did come that night ("leave", "tomorrow", "opp", "only Thursday and Sunday") is ignored everywhere: it does not snooze, does not make a promise, does not make the bus weekly, does not count as a follow-up reason, and is not used to learn the promise-kept rate.
+
+**A bus that comes earlier than said** (e.g. "coming tomorrow" but arrives the same night) is already handled: only reasons recorded after the last visit are read, so it is left off the next day's list as "arrived last night".
 
 These weights are hand-picked starting values, not learned from the data. The dashboard's **How the score was computed** column shows this arithmetic for every row.

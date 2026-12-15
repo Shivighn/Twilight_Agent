@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Stage 2 â€” the agent ("brain"). From the dataset and a day D (tonight), it
  * looks only at data BEFORE D and builds the priority set:
  *   1. Operator call â€” small/mid operator losing >= 50% of its regular buses, or gone 2+ weeks;
@@ -24,9 +24,18 @@ export type ReasonKind =
   | 'not_reachable' | 'coming' | 'coming_tomorrow' | 'leave' | 'opposite_route' | 'halt' | 'weekly'
   | 'replacement' | 'commercial' | 'route_changed' | 'driver_resigned' | 'other';
 
+// Whole words only: "money" is not Monday, "satisfied" is not Saturday.
 const DAY_WORDS: [RegExp, number][] = [
-  [/\bsun/, 0], [/\bmon/, 1], [/\btue/, 2], [/\bwed/, 3], [/\b(thu|guruvar)/, 4], [/\bfri/, 5], [/\bsat/, 6],
+  [/\bsun(d[a-z]{0,4})?\b/, 0], [/\bmon(day)?\b/, 1], [/\btue(s|sday)?\b/, 2], [/\bwed(nes ?day)?\b/, 3],
+  [/\b(thu|thur|thurs|thursday|guruvar)\b/, 4], [/\bfri(day)?\b/, 5], [/\bsat(ur ?day|arday)?\b/, 6],
 ];
+
+// A reason recorded for a day on which the bus DID come that day ("leave", "tomorrow", "opp", ...)
+// was proved wrong by the bus itself, so it is never used: not for snoozing, scoring, promises or learning.
+export function usableReasons(data: Dataset, D: string): Reason[] {
+  const came = new Set(data.visits.filter((v) => v.day < D).map((v) => `${v.bus}|${v.day}`));
+  return data.reasons.filter((r) => r.day < D && !came.has(`${r.bus}|${r.day}`));
+}
 
 export function classifyReason(code: string, note: string | null): { kind: ReasonKind; days?: number[]; snoozeDays?: number } {
   const n = (note ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -88,7 +97,7 @@ export type PrioritySet = {
 // ---------- the agent ----------
 export function buildPriority(data: Dataset, D: string): PrioritySet {
   const visits = data.visits.filter((v) => v.day < D);
-  const reasons = data.reasons.filter((r) => r.day < D);
+  const reasons = usableReasons(data, D); // before D, minus reasons for days the bus came anyway
   const byBus = new Map<string, Visit[]>();
   for (const v of visits) (byBus.get(v.bus) ?? byBus.set(v.bus, []).get(v.bus)!).push(v);
   const reasonsByBus = new Map<string, Reason[]>();
