@@ -21,13 +21,15 @@
     "compliance-docs:preview": "node scripts/run-compliance-docs-once.js preview",
     "driver-license:preview": "node scripts/run-driver-license-once.js",
     "inspection:preview": "node scripts/run-inspection-reminders-once.js",
-    "flix-plan:preview": "node scripts/run-flix-plan-once.js"
+    "flix-plan:preview": "node scripts/run-flix-plan-once.js",
+    "flix-sheet:import": "node scripts/flix-sheet-import.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
     "@whiskeysockets/baileys": "^6.7.8",
     "axios": "^1.7.2",
     "dotenv": "^16.4.5",
+    "exceljs": "^4.4.0",
     "node-cron": "^3.0.3",
     "pg": "^8.23.1",
     "pino": "^9.4.0",

@@ -117,6 +117,7 @@ function adaptMessage(raw) {
   let type = 'unknown';
   let body = '';
   let mimetype = null;
+  let filename = null;
 
   if (content.imageMessage) {
     type = 'image';
@@ -126,6 +127,7 @@ function adaptMessage(raw) {
     type = 'document';
     body = content.documentMessage.caption || '';
     mimetype = content.documentMessage.mimetype;
+    filename = content.documentMessage.fileName || null;
   } else if (content.conversation || content.extendedTextMessage) {
     type = 'chat';
     body = content.conversation || content.extendedTextMessage.text || '';
@@ -137,6 +139,7 @@ function adaptMessage(raw) {
     type,
     body,
     mimetype,
+    filename,
     fromMe: !!raw.key.fromMe,
     hasMedia: type === 'image' || type === 'document',
     id: { id: raw.key.id },
@@ -207,7 +210,27 @@ async function startWhatsApp(onMessage) {
 
   sock.ev.on('creds.update', saveCreds);
 
+  // WA_PAIRING_NUMBER=91XXXXXXXXXX: link with an 8-character code instead of the QR
+  // (phone: Linked devices -> Link a device -> "Link with phone number instead").
+  // Only while not linked yet; a new code is printed on every (re)connect attempt.
+  const pairingNumber = (process.env.WA_PAIRING_NUMBER || '').replace(/\D/g, '');
+  let pairingAsked = false;
+
   sock.ev.on('connection.update', ({ connection, lastDisconnect, qr }) => {
+    if (qr && pairingNumber && !state.creds.registered) {
+      if (!pairingAsked) {
+        pairingAsked = true;
+        sock.requestPairingCode(pairingNumber)
+          .then((code) => {
+            const pretty = code.match(/.{1,4}/g).join('-');
+            console.log(`\n🔗 WhatsApp PAIRING CODE for ${pairingNumber}: ${pretty}\n` +
+              '   Phone: WhatsApp > Linked devices > Link a device > "Link with phone number instead" > enter this code.\n');
+            logger.info(`WhatsApp pairing code for ${pairingNumber}: ${pretty}`);
+          })
+          .catch((err) => logger.error(`Could not get a pairing code: ${err.message}`));
+      }
+      return;
+    }
     if (qr) {
       logger.info('WhatsApp QR code received — scan with your phone:');
       qrcode.generate(qr, { small: true });
@@ -237,7 +260,33 @@ async function startWhatsApp(onMessage) {
   });
 
   sock.ev.on('messages.upsert', async ({ messages, type }) => {
-    if (type !== 'notify') return; // ignore history-sync batches
+    // WA_DEBUG_UPSERT=true: one line per delivered message, before any filtering (diagnostics only).
+    if (process.env.WA_DEBUG_UPSERT === 'true') {
+      for (const raw of messages) {
+        const kinds = raw.message ? Object.keys(unwrapContent(raw.message)).join(',') : 'NO CONTENT (not decrypted?)';
+        console.log(`[UPSERT-DEBUG] ${type} | chat=${raw.key?.remoteJid} | fromMe=${!!raw.key?.fromMe} | ${kinds}` +
+          (raw.messageStubType != null ? ` | stub=${raw.messageStubType} ${JSON.stringify(raw.messageStubParameters || [])}` : ''));
+      }
+    }
+    if (type !== 'notify') {
+      // History sync and this account's own messages sent from the phone / WhatsApp Web
+      // arrive as non-"notify". Ignored as before, with ONE exception: a document this
+      // account posted in the last 10 minutes goes on with ownSync=true, and messageHandler
+      // only lets it into the Flix sheet check (Flix plan .xlsx posted by us).
+      for (const raw of messages) {
+        if (!raw.message || !raw.key?.fromMe) continue;
+        const content = unwrapContent(raw.message);
+        const ageSec = Date.now() / 1000 - Number(raw.messageTimestamp || 0);
+        if (!content.documentMessage || ageSec > 600) continue;
+        console.log(`[UPSERT] ${type}: own document "${content.documentMessage.fileName || ''}" in ${raw.key.remoteJid}`);
+        try {
+          await onMessage({ ...adaptMessage(raw), ownSync: true });
+        } catch (err) {
+          logger.error(`Message handling error: ${err.message}`);
+        }
+      }
+      return;
+    }
     for (const raw of messages) {
       if (!raw.message) continue; // receipts, protocol updates, etc.
       try {

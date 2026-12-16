@@ -4,6 +4,7 @@ const { extractMedia } = require('../media/extractor');
 const { moveImageToProcessed } = require('../utils/storage');
 const logger = require('../utils/logger');
 const config = require('../config');
+const { handleFlixSheetMessage } = require('../flixPlan/sheetIntake');
 
 const MEDIA_TYPES = new Set(['image', 'document']);
 
@@ -158,7 +159,14 @@ async function handleMessage(message) {
   const chat = await message.getChat();
   const chatName = chat.name || chat.id.user;
 
-  console.log(`[MSG] type=${message.type} | group="${chatName}" | fromMe=${message.fromMe} | id=${message.id.id}`);
+  console.log(`[MSG] type=${message.type} | group="${chatName}" | fromMe=${message.fromMe} | id=${message.id.id}${message.ownSync ? ' | own synced' : ''}`);
+
+  // Our own synced message (posted from the phone / WhatsApp Web): only a Flix plan sheet
+  // is handled; never petty cash or agent commands.
+  if (message.ownSync) {
+    if (!(await handleFlixSheetMessage(message, chatName))) console.log(`[SKIP] Own synced message, not a Flix sheet: "${chatName}"`);
+    return;
+  }
 
   // Skip the bot's own replies, recognised by id or by the invisible marker
   // sendReply() prepends. Everything else from this account still passes —
@@ -167,6 +175,9 @@ async function handleMessage(message) {
     console.log(`[SKIP] Own reply: ${message.id.id}`);
     return;
   }
+
+  // Daily Flix plan .xlsx in the Flix sheet group -> public.t44_flix_daily_report (not a petty-cash chat).
+  if (await handleFlixSheetMessage(message, chatName)) return;
 
   if (!isMonitored(chatName)) {
     console.log(`[SKIP] Not monitored: "${chatName}"`);

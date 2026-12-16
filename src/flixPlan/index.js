@@ -1,102 +1,118 @@
 /**
- * Morning "Flix plan vs Terminal 44" message.
+ * Morning "Flix plan vs Terminal 44" report, sent as an Excel.
  *
- * Plan:  Flix's monthly sheet, converted by scripts/flix_plan_import.py into
- *        data/flix_plan/<YYYY-MM>.json — one row per planned bus per line per date.
+ * Plan:  the day's sheet Flix posts in the Flix sheet WhatsApp group, stored by
+ *        ./sheetIntake.js: the file as data/flix_plan/sheets/<date>.xlsx, its buses in
+ *        public.t44_flix_daily_report (one row per trip date).
+ *        The report for day D (sent on D+1 morning) needs D's sheet; without it the
+ *        group gets "Can't find the Flix Excel for <D>" instead, once.
  * Came:  Terminal 44 history for that business day (04:00 -> next day 04:00 IST),
- *        the same source as the Flix arrival report (src/terminal44/historyFetcher.js),
- *        matched by vehicle number (any operator name, so a Flix bus logged under
- *        its partner's name still counts).
- *
- * Message: planned count, who came, who did NOT come (with line id, departure,
- * route and partner), and Flix buses that came but were not in the plan.
+ *        matched by vehicle number (any operator name).
+ * Report: that same sheet with a summary on top (Expected / Arrived / Missed /
+ *        Unexpected), Status / In Time / Out Time per bus, and unexpected Flix buses
+ *        at the bottom (./reportExcel.js). Caption: the same counts.
+ * Duplicates: the table row's report_sent_at is claimed before sending, so a day's
+ *        report goes out once, whatever restarts or re-runs happen.
  */
 const fs = require('fs');
-const path = require('path');
 const config = require('../config');
 const logger = require('../utils/logger');
 const { fetchDepartedHistory } = require('../terminal44/historyFetcher');
 const { yesterdayISTDateString } = require('../terminal44/dateFormat');
-const { isAlreadySent, markSent } = require('../terminal44/doneMarker');
 const { sendToGroupWithRetry } = require('../whatsapp/client');
+const { buildReport } = require('./reportExcel');
+const { buildReportImage } = require('./reportImage');
+const store = require('./store');
+const { sheetFile } = require('./sheetIntake');
 
 const TAG = '[FlixPlan]';
-const PLAN_DIR = path.join(__dirname, '..', '..', 'data', 'flix_plan');
-const MARKER = 'last_sent_flix_plan';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
-const plate = (v) => String(v || '').replace(/[\s-]/g, '').toUpperCase();
-const pretty = (iso) => {
-  const [y, m, d] = iso.split('-').map(Number);
-  return `${d} ${MONTHS[m - 1]} ${y}`;
-};
+const pretty = (iso) => `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+const dayLabel = (iso) => `${Number(iso.slice(8, 10))}-${MONTHS[Number(iso.slice(5, 7)) - 1]}`;
+const fileNameFor = (iso) => `Flix_Report_${pretty(iso).replace(/ /g, '-')}.xlsx`;
 
-/** Planned buses for `dateStr`, from data/flix_plan/<YYYY-MM>.json. */
-function planFor(dateStr) {
-  const file = path.join(PLAN_DIR, `${dateStr.slice(0, 7)}.json`);
-  if (!fs.existsSync(file)) return null; // no sheet loaded for that month
-  const all = JSON.parse(fs.readFileSync(file, 'utf8'));
-  return all.filter((p) => p.date === dateStr);
+function caption(dateStr, s) {
+  return [
+    `*${dayLabel(dateStr)} Flix Bus Missed report*`,
+    `Expected - ${s.expected}`,
+    `Arrived - ${s.arrived}`,
+    `Missed - ${s.missed}`,
+    `Unexpected - ${s.unexpected}`,
+  ].join('\n');
 }
 
-function buildMessage(dateStr, planned, cameSet, extras) {
-  const came = planned.filter((p) => cameSet.has(plate(p.vehicle)));
-  const missed = planned.filter((p) => !cameSet.has(plate(p.vehicle)));
-  const out = [
-    `*${Number(dateStr.slice(8, 10))}-${MONTHS[Number(dateStr.slice(5, 7)) - 1]} Flix Bus Missed report*`,
-    `Total Planned - ${planned.length}`,
-    extras.length
-      ? `Came ${came.length + extras.length} (${came.length}+${extras.length} Unexpected Bus)`
-      : `Came ${came.length}`,
-    `Did not come ${missed.length}`,
-  ];
-  if (missed.length) {
-    out.push('', `*Did not come (${missed.length})*`);
-    missed.forEach((p, i) => out.push(`${i + 1}. ${p.line}: ${p.vehicle}`));
-  } else {
-    out.push('', `All ${planned.length} planned buses came.`);
-  }
-  return { text: out.join('\n'), came: came.length, missed: missed.length };
+/** Builds the report for `dateStr` from a sheet buffer (also used by the preview script). */
+async function makeReport(dateStr, sheetBuffer) {
+  const history = await fetchDepartedHistory(dateStr, ''); // every operator
+  const r = await buildReport({ sheetBuffer, tripDate: dateStr, history });
+  const image = await buildReportImage(`${pretty(dateStr)} - Flix Bus Missed report`, r.summaryRows, r.result);
+  return { ...r, image, caption: caption(dateStr, r.summary), fileName: fileNameFor(dateStr) };
 }
+
+const istTime = (t) => new Date(t).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
 
 /**
- * One run for `dateOverride` or yesterday. `preview`: build and return the
- * message without sending or marking it sent.
+ * One run for `dateOverride` or yesterday. A day's report is sent once, ever:
+ * report_sent_at is claimed before sending.
+ * preview:   build and return, send nothing, write nothing.
+ * noticeTo:  group name; when the day was already sent, say so there (the group the sheet
+ *            was posted in again) instead of skipping silently (the morning run).
  */
-async function runOnce({ dateOverride, preview = false } = {}) {
+async function runOnce({ dateOverride, preview = false, noticeTo = null } = {}) {
   const dateStr = dateOverride || yesterdayISTDateString();
-  if (!preview && isAlreadySent(dateStr, MARKER)) {
-    logger.info(`${TAG} ${dateStr} already sent — skipping`);
-    return { dateStr, skipped: true };
-  }
-
-  const planned = planFor(dateStr);
-  if (planned === null) {
-    throw new Error(`${TAG} No Flix plan loaded for ${dateStr.slice(0, 7)} — add data/flix_plan/${dateStr.slice(0, 7)}.json (scripts/flix_plan_import.py)`);
-  }
-  if (!planned.length) {
-    logger.info(`${TAG} Flix plan has no buses on ${dateStr} — nothing to send`);
-    return { dateStr, skipped: true, text: '(no planned buses that day)' };
-  }
-
-  // Every departed bus of the business day, any operator ('' matches all).
-  const rows = await fetchDepartedHistory(dateStr, '');
-  const cameSet = new Set(rows.map((r) => plate(r.bus_number)).filter(Boolean));
-  const plannedSet = new Set(planned.map((p) => plate(p.vehicle)));
-  const extras = [...new Set(rows
-    .filter((r) => /flix/i.test(r.operator_name || '') && !plannedSet.has(plate(r.bus_number)))
-    .map((r) => plate(r.bus_number))
-    .filter(Boolean))].sort();
-
-  const { text, came, missed } = buildMessage(dateStr, planned, cameSet, extras);
-  logger.info(`${TAG} ${dateStr}: planned ${planned.length}, came ${came}, did not come ${missed}, extra Flix ${extras.length}`);
-  if (preview) return { dateStr, text };
-
   const group = config.flixPlan.whatsappGroupId;
-  await sendToGroupWithRetry(group, { text }, { tag: TAG });
-  markSent(dateStr, MARKER);
-  logger.info(`${TAG} Sent ${dateStr} to "${group}"`);
-  return { dateStr, sent: true };
+  const day = await store.getDay(dateStr);
+
+  const file = sheetFile(dateStr);
+  if (!day || !(day.plan || []).length || !fs.existsSync(file)) {
+    const text = `*${dayLabel(dateStr)} Flix Bus Missed report*\nCan't find the Flix Excel for ${pretty(dateStr)} in the Flix sheet group, so there is no report for that day.`;
+    logger.warn(`${TAG} ${dateStr}: no Flix sheet stored for that day`);
+    if (preview) return { dateStr, text, noSheet: true };
+    if (!(await store.claimNoSheet(dateStr))) {
+      logger.info(`${TAG} ${dateStr}: "no Excel" message already sent — skipping`);
+      return { dateStr, skipped: true, noSheet: true };
+    }
+    await sendToGroupWithRetry(group, { text }, { tag: TAG });
+    logger.info(`${TAG} Sent "no Excel for ${dateStr}" to "${group}"`);
+    return { dateStr, sent: true, noSheet: true };
+  }
+
+  const alreadySent = async (at) => {
+    logger.info(`${TAG} ${dateStr} already sent at ${new Date(at).toISOString()} — not sending again`);
+    if (noticeTo) {
+      await sendToGroupWithRetry(noticeTo, {
+        text: `*${dayLabel(dateStr)} Flix Bus Missed report*\nThis sheet was already posted; the report for ${pretty(dateStr)} was sent on ${istTime(at)}, so it is not sent again.`,
+      }, { tag: TAG });
+    }
+    return { dateStr, skipped: true, alreadySent: true };
+  };
+  if (day.report_sent_at && !preview) return alreadySent(day.report_sent_at);
+
+  const report = await makeReport(dateStr, fs.readFileSync(file));
+  const s = report.summary;
+  logger.info(`${TAG} ${dateStr}: expected ${s.expected}, arrived ${s.arrived}, missed ${s.missed}, unexpected ${s.unexpected}`);
+  if (preview) return { dateStr, ...report };
+
+  if (!(await store.claimSend(dateStr, group))) {
+    const now = await store.getDay(dateStr);
+    return alreadySent(now?.report_sent_at || new Date());
+  }
+  try {
+    await sendToGroupWithRetry(group, {
+      document: report.buffer, mimetype: XLSX_MIME, fileName: report.fileName, caption: report.caption,
+    }, { tag: TAG });
+  } catch (err) {
+    await store.releaseSend(dateStr).catch(() => {});
+    throw err;
+  }
+  // The picture of the same report; the Excel already went out, so a failure here is only logged.
+  await sendToGroupWithRetry(group, { image: report.image }, { tag: TAG, attempts: 2 })
+    .catch((e) => logger.warn(`${TAG} report image for ${dateStr} not sent: ${e.message}`));
+  await store.saveResult(dateStr, s, report.result).catch((e) => logger.warn(`${TAG} could not save result for ${dateStr}: ${e.message}`));
+  logger.info(`${TAG} Sent ${report.fileName} to "${group}"`);
+  return { dateStr, sent: true, summary: s };
 }
 
-module.exports = { runOnce, buildMessage, planFor };
+module.exports = { runOnce, makeReport, caption };

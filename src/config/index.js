@@ -197,11 +197,17 @@ const config = {
     whatsappGroupId: process.env.OPS_OCCUPANCY_WHATSAPP_GROUP_ID || 'Agent Testing group',
   },
   // Morning "Flix plan vs Terminal 44" message (src/flixPlan/): yesterday's
-  // planned Flix buses (data/flix_plan/<YYYY-MM>.json) vs who came.
+  // planned Flix buses (the day sheet from the Flix sheet group) vs who came, as an Excel.
   flixPlan: {
     enabled: (process.env.FLIX_PLAN_ENABLED || 'false').toLowerCase() === 'true',
     runTime: process.env.FLIX_PLAN_RUN_TIME || '09:00', // HH:mm IST
     whatsappGroupId: process.env.FLIX_PLAN_WHATSAPP_GROUP_ID || 'Agent Testing group',
+    // Group where Flix posts the day's plan as an .xlsx (src/flixPlan/sheetIntake.js); name match is a
+    // case-insensitive "contains". Empty = don't read sheets from WhatsApp.
+    sheetGroup: process.env.FLIX_PLAN_SHEET_GROUP ?? 'flix sheet',
+    // Testing only: send the report for a sheet's date(s) as soon as the sheet is saved,
+    // ignoring the "already sent" mark. Keep false on the VPS.
+    sheetTest: (process.env.FLIX_PLAN_SHEET_TEST || 'false').toLowerCase() === 'true',
   },
   // Inspection reminders (src/inspectionReminders/): pending (still Scheduled)
   // Post-Trip inspections of yesterday at noon, Pre-Trip of today at 9:30 PM.
