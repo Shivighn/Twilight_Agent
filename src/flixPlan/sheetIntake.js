@@ -142,8 +142,11 @@ async function handleFlixSheetMessage(message, chatName) {
     logger.info(`${TAG} "${name}" (${message.id.id}) already handled — duplicate delivery ignored`);
     return true;
   }
-  if (message.mimetype !== XLSX_MIME && !/\.xlsx$/i.test(name)) {
-    logger.info(`${TAG} "${chatName}": document "${name}" (${message.mimetype}) is not an .xlsx, ignored`);
+  // Not an .xlsx: leave it to the other handlers (the sheet group may also be a working group).
+  if (message.mimetype !== XLSX_MIME && !/\.xlsx$/i.test(name)) return false;
+  // Our own report Excel, posted back into the same group: not a plan sheet.
+  if (/^Flix_Report_/i.test(name)) {
+    logger.info(`${TAG} "${name}" in "${chatName}" is our own report — ignored`);
     return true;
   }
   try {
