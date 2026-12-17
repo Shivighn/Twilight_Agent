@@ -154,13 +154,11 @@ async function handleFlixSheetMessage(message, chatName) {
     const saved = await saveDays(plan, buffer);
     logger.info(`${TAG} "${name}" from "${chatName}": saved ${Object.entries(saved).map(([d, n]) => `${d} (${n} buses)`).join(', ')}` +
       (skipped ? `; skipped ${skipped} row(s) with no date / line / vehicle` : ''));
-    if (config.flixPlan.sheetTest) {
-      // FLIX_PLAN_SHEET_TEST=true: send each date's report now, to FLIX_PLAN_WHATSAPP_GROUP_ID.
-      const { runOnce } = require('./index'); // required here: index.js requires this file
-      for (const day of Object.keys(saved)) {
-        const r = await runOnce({ dateOverride: day, noticeTo: chatName });
-        logger.info(`${TAG} TEST: report for ${day} sent to "${config.flixPlan.whatsappGroupId}" (${r.sent ? 'sent' : r.alreadySent ? 'already sent before' : 'not sent'})`);
-      }
+    // The report for each date in the sheet is sent right away (once per date).
+    const { runOnce } = require('./index'); // required here: index.js requires this file
+    for (const day of Object.keys(saved)) {
+      const r = await runOnce({ dateOverride: day, noticeTo: chatName });
+      logger.info(`${TAG} report for ${day} -> "${config.flixPlan.whatsappGroupId}": ${r.sent ? 'sent' : r.alreadySent ? 'already sent before' : 'not sent'}`);
     }
   } catch (err) {
     logger.error(`${TAG} Could not read "${name}" from "${chatName}": ${err.message}`);

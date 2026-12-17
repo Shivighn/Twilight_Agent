@@ -67,7 +67,7 @@ async function runOnce({ dateOverride, preview = false, noticeTo = null } = {}) 
 
   const file = sheetFile(dateStr);
   if (!day || !(day.plan || []).length || !fs.existsSync(file)) {
-    const text = `*${dayLabel(dateStr)} Flix Bus Missed report*\nCan't find the Flix Excel for ${pretty(dateStr)} in the Flix sheet group, so there is no report for that day.`;
+    const text = `*${dayLabel(dateStr)} Flix Bus Missed report*\nThe Flix Excel for ${pretty(dateStr)} has not been posted in the Flix sheet group yet. The report will be sent as soon as it is posted.`;
     logger.warn(`${TAG} ${dateStr}: no Flix sheet stored for that day`);
     if (preview) return { dateStr, text, noSheet: true };
     if (!(await store.claimNoSheet(dateStr))) {

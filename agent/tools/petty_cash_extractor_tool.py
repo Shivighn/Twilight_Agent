@@ -141,8 +141,9 @@ def _resolve_vendor(chat_name: str, entry: dict) -> tuple[str, bool]:
     """
     name_lower = chat_name.lower()
 
+    # Anudeep's group: entries go to the "Deepu SBI" bank / vendor (account stays "Anudeep Cash").
     if "anudeep" in name_lower:
-        return "Anudeep Cash", True
+        return "Deepu SBI", True
 
     if "venky" in name_lower:
         return "Venky Cash", True

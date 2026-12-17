@@ -205,9 +205,6 @@ const config = {
     // Group where Flix posts the day's plan as an .xlsx (src/flixPlan/sheetIntake.js); name match is a
     // case-insensitive "contains". Empty = don't read sheets from WhatsApp.
     sheetGroup: process.env.FLIX_PLAN_SHEET_GROUP ?? 'flix sheet',
-    // Testing only: send the report for a sheet's date(s) as soon as the sheet is saved,
-    // ignoring the "already sent" mark. Keep false on the VPS.
-    sheetTest: (process.env.FLIX_PLAN_SHEET_TEST || 'false').toLowerCase() === 'true',
   },
   // Inspection reminders (src/inspectionReminders/): pending (still Scheduled)
   // Post-Trip inspections of yesterday at noon, Pre-Trip of today at 9:30 PM.
