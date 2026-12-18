@@ -41,11 +41,15 @@ function cellValue(v) {
   return v;
 }
 
-// "2026-12-16", "2026-12-16T17:00:00+05:30" or an Excel date -> "2026-12-16"
+// "2026-12-16", "2026-12-16T17:00:00+05:30", "16.12.2026" / "16/12/2026" / "16-12-2026"
+// (day first) or an Excel date -> "2026-12-16"
 function asDate(v) {
   if (v instanceof Date) return `${v.getUTCFullYear()}-${pad(v.getUTCMonth() + 1)}-${pad(v.getUTCDate())}`;
-  const m = String(v ?? '').trim().match(/^(\d{4}-\d{2}-\d{2})/);
-  return m ? m[1] : null;
+  const s = String(v ?? '').trim();
+  const iso = s.match(/^(\d{4}-\d{2}-\d{2})/);
+  if (iso) return iso[1];
+  const dmy = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+  return dmy ? `${dmy[3]}-${pad(Number(dmy[2]))}-${pad(Number(dmy[1]))}` : null;
 }
 
 // "17:00", "17:00:00" or an Excel time (a Date on 1899-12-30, UTC) -> "17:00"

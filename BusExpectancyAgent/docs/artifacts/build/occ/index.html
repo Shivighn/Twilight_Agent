@@ -1,0 +1,294 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .t44 {
+    color-scheme: light;
+    --fg: #1f1e1d; --muted: #6b6a65; --line: #e7e5df; --head: #f7f6f3; --blue: #2563eb; --orange: #ea7a2c; --ref: #8a8880;
+    background: #fff; color: var(--fg); font-family: var(--font-anthropic-sans);
+    padding: 24px; min-height: 100vh; box-sizing: border-box;
+  }
+  .t44 h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 26px; margin: 0 0 4px; }
+  .t44 .sub { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
+  .t44 .note { color: var(--muted); font-size: 12px; max-width: 80ch; line-height: 1.5; margin: 8px 0 0; }
+  .t44 b { font-weight: 600; }
+  .t44-tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); margin: 0 0 18px; }
+  .t44-tabs button { font: inherit; font-size: 14px; background: none; border: none; border-bottom: 2px solid transparent; color: var(--muted); padding: 8px 14px; cursor: pointer; }
+  .t44-tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--fg); font-weight: 600; }
+  .t44-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+  .t44-bar select { font: inherit; font-size: 13px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--fg); }
+  .t44-tw { overflow: auto; max-height: 75vh; border: 1px solid var(--line); border-radius: 8px; }
+  .t44 table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .t44 th, .t44 td { text-align: right; padding: 7px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .t44 th:first-child, .t44 td:first-child, .t44 .l { text-align: left; }
+  .t44 thead th { position: sticky; top: 0; background: var(--head); font-weight: 600; color: var(--muted); z-index: 1; }
+  .t44 tr.mstart td { border-top: 2px solid #d6d3cb; }
+  .t44 tr.fc td { color: #3d4f7a; }
+  .t44 tr.tot td { font-weight: 600; background: var(--head); }
+  .t44 td.na { color: #b9b7b0; }
+  .t44-chart { position: relative; margin: 0 0 18px; }
+  .t44-chart svg { display: block; width: 100%; }
+  .t44-chart .axis text { fill: var(--muted); font-size: 12px; font-family: var(--font-anthropic-sans); }
+  .t44-chart .axis path, .t44-chart .axis line { stroke: #cfcdc6; }
+  .t44-chart .grid line { stroke: #efede8; }
+  .t44-chart .grid path { display: none; }
+  .t44-legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); margin: 0 0 6px; }
+  .t44-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .t44-tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(0,0,0,.12); border-radius: 6px; padding: 6px 10px; font-size: 12px; white-space: nowrap; z-index: 2; }
+  .t44 ol, .t44 ul { max-width: 80ch; line-height: 1.6; padding-left: 1.3em; font-size: 14px; }
+  .t44 h2 { font-size: 16px; font-weight: 600; margin: 18px 0 6px; }
+  @media print { .t44-tabs, .t44-bar { display: none; } .t44-tw { max-height: none; overflow: visible; } .t44 section { break-before: page; } }
+</style>
+
+<div class="t44">
+  <h1 id="title">T44 occupancy, ASP and revenue</h1>
+  <p class="sub">From 1 Oct 2026 to <span data-draw="val" data-source="model" data-field="data_to" data-row="0" data-fmt="date">—</span>. Occupancy and ASP are recorded only from <span data-draw="val" data-source="model" data-field="occ_from" data-row="0" data-fmt="date">—</span>; earlier days show —.</p>
+
+  <nav class="t44-tabs" role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="day" aria-selected="true">Day wise</button>
+    <button role="tab" data-tab="slot" aria-selected="false">Slot wise</button>
+    <button role="tab" data-tab="month" aria-selected="false">Month wise</button>
+    <button role="tab" data-tab="how" aria-selected="false">How it works</button>
+  </nav>
+
+  <!-- ============ DAY WISE ============ -->
+  <section id="day" class="t44-sec">
+    <div class="t44-tw">
+      <table data-source="days" data-row-key="day">
+        <thead><tr>
+          <th data-field="day" data-fmt="date">Date</th>
+          <th data-field="weekday" data-fmt="text" class="l">Day</th>
+          <th data-field="occupancy_pct" data-fmt="pct">Occupancy</th>
+          <th data-field="asp" data-fmt="inr">ASP</th>
+          <th data-field="buses" data-fmt="int">Buses came</th>
+          <th data-field="revenue" data-fmt="inr">Revenue</th>
+        </tr></thead>
+        <tbody data-draw="rows"></tbody>
+      </table>
+    </div>
+    <p class="note">Revenue = Sivapurna + T44 Lite (Lite from 1 Nov; October is Sivapurna only). Buses = buses that stopped, from the daily sales report. Occupancy = seats sold ÷ seats on the buses that stopped and are in the Redbus report; ASP = average ticket price per seat sold.</p>
+  </section>
+
+  <!-- ============ SLOT WISE ============ -->
+  <section id="slot" class="t44-sec" hidden>
+    <div class="t44-bar">
+      <label for="slot-pick">Slot</label>
+      <select id="slot-pick" data-draw="slot-pick" aria-label="Slot"></select>
+    </div>
+    <div class="t44-tw">
+      <table data-source="day_slots" data-row-key="id">
+        <thead><tr>
+          <th data-field="day" data-fmt="date">Date</th>
+          <th data-field="weekday" data-fmt="text" class="l">Day</th>
+          <th data-field="slot" data-fmt="text" class="l">Slot</th>
+          <th data-field="occupancy_pct" data-fmt="pct">Occupancy</th>
+          <th data-field="asp" data-fmt="inr">ASP</th>
+          <th data-field="buses" data-fmt="int">Buses came</th>
+          <th data-field="revenue" data-fmt="inr">Revenue</th>
+        </tr></thead>
+        <tbody data-draw="slot-rows"></tbody>
+      </table>
+    </div>
+    <p class="note">Daytime slots (7 AM–7 PM) have no bus count. "11-12 AM" is 11 PM to midnight. A slot's revenue includes its T44 Lite sales, so the slots of a day add up to that day's revenue.</p>
+  </section>
+
+  <!-- ============ MONTH WISE ============ -->
+  <section id="month" class="t44-sec" hidden>
+    <div class="t44-legend"><span><i style="background:var(--blue)"></i>Actual</span><span><i style="background:var(--orange)"></i>Forecast</span><span><i style="background:var(--ref)"></i>Likely range</span></div>
+    <div class="t44-chart" data-draw="chart-months" data-source="months"></div>
+    <div class="t44-tw">
+      <table data-source="months" data-row-key="month">
+        <thead><tr>
+          <th data-field="label" data-fmt="text">Month</th>
+          <th data-field="kind" data-fmt="text" class="l">Type</th>
+          <th data-field="occupancy_pct" data-fmt="pct">Occupancy</th>
+          <th data-field="asp" data-fmt="inr">ASP</th>
+          <th data-field="buses" data-fmt="int">Buses came</th>
+          <th data-field="buses_per_day" data-fmt="d1">Buses a day</th>
+          <th data-field="revenue" data-fmt="inr">Revenue</th>
+          <th data-field="revenue_per_day" data-fmt="inr">Revenue a day</th>
+          <th data-field="low" data-fmt="inr">Low</th>
+          <th data-field="high" data-fmt="inr">High</th>
+        </tr></thead>
+        <tbody data-draw="month-rows"></tbody>
+      </table>
+    </div>
+    <p class="note">December = <span data-draw="val" data-source="months" data-field="actual_so_far" data-where="month=2026-12" data-fmt="inr">—</span> actual so far + forecast for the rest of the month. Occupancy and ASP for December are 10–16 Dec only; there is not enough history to forecast them for later months.</p>
+  </section>
+
+  <!-- ============ HOW IT WORKS ============ -->
+  <section id="how" class="t44-sec" hidden>
+    <h2>Where the numbers come from</h2>
+    <ul>
+      <li><b>Revenue and buses</b>: the daily sales report (slot-wise sales and buses per slot).</li>
+      <li><b>Occupancy and ASP</b>: the daily Redbus occupancy report, matched to buses that checked in at the bus bay. Saved only since <span data-draw="val" data-source="model" data-field="occ_from" data-row="0" data-fmt="date">—</span>.</li>
+    </ul>
+    <h2>How the forecast works</h2>
+    <ol>
+      <li>A day's revenue = daytime sales + (buses × revenue per bus) for each night slot + T44 Lite.</li>
+      <li>Each part is taken from the last 28 days (<span data-draw="val" data-source="model" data-field="window_from" data-row="0" data-fmt="date">—</span> to <span data-draw="val" data-source="model" data-field="window_to" data-row="0" data-fmt="date">—</span>), with each weekday's own pattern (e.g. Fridays get more buses).</li>
+      <li>That pattern is repeated for every day of the coming months.</li>
+      <li><b>Low–High</b> is the likely range. Testing the model on past weeks, it missed by <span data-draw="val" data-source="model" data-field="backtest_week_error_pct" data-row="0" data-fmt="pct">—</span> on average; the range gets wider for months further ahead.</li>
+    </ol>
+    <h2>What we found</h2>
+    <ul>
+      <li>Revenue moves with the <b>number of buses and passengers</b>, not with ticket price (ASP).</li>
+      <li>December has fewer buses than November (<span data-draw="val" data-source="model" data-field="dec_vs_nov_buses_pct" data-row="0" data-fmt="pctSigned">—</span>) but more revenue per bus (<span data-draw="val" data-source="model" data-field="dec_vs_nov_rpb_pct" data-row="0" data-fmt="pctSigned">—</span>).</li>
+      <li>8–10 PM (dinner) buses bring the most revenue; after midnight very little.</li>
+    </ul>
+    <h2>Limits</h2>
+    <ul>
+      <li>Festivals (Christmas, New Year, Sankranti) are not in the data yet, so not in the forecast.</li>
+      <li>Only one week of occupancy and ASP; it gets better as more days are saved.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+(() => {
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const inr = (v) => '₹' + Math.round(v).toLocaleString('en-IN');
+  const dayLabel = (s) => { const [y, m, d] = String(s).split('-').map(Number); return `${d} ${MON[m - 1]} ${y}`; };
+  window.t44 = {
+    inr, dayLabel,
+    fmt(kind, v) {
+      if (v === null || v === undefined || v === '' || (typeof v === 'number' && !isFinite(v))) return '—';
+      const n = Number(v);
+      switch (kind) {
+        case 'inr': return inr(n);
+        case 'int': return Math.round(n).toLocaleString('en-IN');
+        case 'd1': return n.toLocaleString('en-IN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        case 'pct': return n.toLocaleString('en-IN', { maximumFractionDigits: 1 }) + '%';
+        case 'pctSigned': return (n > 0 ? '+' : '') + n.toLocaleString('en-IN', { maximumFractionDigits: 1 }) + '%';
+        case 'date': return dayLabel(v);
+        default: return String(v);
+      }
+    },
+    // fill a tbody from its table's th[data-field]; opts.filter, opts.rowClass
+    fill(tbody, rows, opts = {}) {
+      const table = tbody.closest('table');
+      const key = table.dataset.rowKey;
+      const ths = [...table.querySelectorAll('thead th')];
+      tbody.replaceChildren(...rows.map((row, i) => {
+        const tr = document.createElement('tr');
+        if (key) tr.dataset.key = encodeURIComponent(String(row[key]));
+        const c = opts.rowClass && opts.rowClass(row, i);
+        if (c) tr.className = c;
+        for (const th of ths) {
+          const td = document.createElement('td');
+          td.textContent = t44.fmt(th.dataset.fmt, row[th.dataset.field]);
+          if (td.textContent === '—') td.classList.add('na');
+          if (th.classList.contains('l')) td.classList.add('l');
+          tr.appendChild(td);
+        }
+        return tr;
+      }));
+    },
+    empty(tbody, s) {
+      const n = tbody.closest('table').querySelectorAll('thead th').length;
+      const tr = document.createElement('tr'), td = document.createElement('td');
+      td.colSpan = n; td.className = 'na';
+      td.textContent = s.status === 'error' ? 'This table could not load its data.' : 'Loading…';
+      tr.appendChild(td); tbody.replaceChildren(tr);
+    },
+  };
+
+  const tabs = [...document.querySelectorAll('.t44-tabs [data-tab]')];
+  const show = (id) => {
+    for (const b of tabs) b.setAttribute('aria-selected', String(b.dataset.tab === id));
+    for (const s of document.querySelectorAll('.t44-sec')) s.hidden = s.id !== id;
+    dash.setLink(id);
+  };
+  for (const b of tabs) b.addEventListener('click', () => show(b.dataset.tab));
+  const start = (location.hash || '').slice(1);
+  if (tabs.some((b) => b.dataset.tab === start)) show(start);
+  let before = null;
+  window.addEventListener('beforeprint', () => { if (before) return; before = [...document.querySelectorAll('.t44-sec')].map((s) => [s, s.hidden]); for (const [s] of before) s.hidden = false; });
+  window.addEventListener('afterprint', () => { if (!before) return; for (const [s, h] of before) s.hidden = h; before = null; });
+})();
+</script>
+
+<script>
+dash.draw('val', (el) => {
+  const s = dash.data(el.dataset.source);
+  if (s.status !== 'ok') { el.textContent = '—'; return; }
+  const w = el.dataset.where;
+  let row;
+  if (w) { const [k, v] = w.split('='); row = s.data.find((r) => String(r[k]) === v); }
+  else row = s.data[Number(el.dataset.row || 0)];
+  el.textContent = t44.fmt(el.dataset.fmt, row ? row[el.dataset.field] : null);
+});
+
+// Day wise: a month's first day gets a line above it
+dash.draw('rows', (tbody) => {
+  const s = dash.data(tbody.closest('table').dataset.source);
+  if (s.status !== 'ok') return t44.empty(tbody, s);
+  t44.fill(tbody, s.data, { rowClass: (r, i) => (i > 0 && String(r.day).endsWith('-01') ? 'mstart' : '') });
+});
+
+// Slot wise: slot picker + table
+const T44_SLOTS = ['7 AM-12 PM', '12 PM-4 PM', '4 PM-7 PM', '7-8 PM', '8-9 PM', '9-10 PM', '10-11 PM', '11-12 AM', 'After 12 AM'];
+dash.draw('slot-pick', (sel) => {
+  sel.replaceChildren(new Option('All slots', ''), ...T44_SLOTS.map((l) => new Option(l, l)));
+  sel.value = dash.params().slot ?? '';
+  sel.onchange = () => dash.setParams({ slot: sel.value || null });
+});
+dash.draw('slot-rows', (tbody) => {
+  const s = dash.data('day_slots');
+  if (s.status !== 'ok') return t44.empty(tbody, s);
+  const pick = dash.params().slot || '';
+  const rows = pick ? s.data.filter((r) => r.slot === pick) : s.data;
+  t44.fill(tbody, rows, { rowClass: (r, i) => (i > 0 && (pick ? String(r.day).endsWith('-01') : r.slot === T44_SLOTS[0]) ? 'mstart' : '') });
+});
+
+// Month wise: table
+dash.draw('month-rows', (tbody) => {
+  const s = dash.data('months');
+  if (s.status !== 'ok') return t44.empty(tbody, s);
+  t44.fill(tbody, s.data, { rowClass: (r) => (r.kind === 'Actual' ? '' : 'fc') });
+});
+
+// Month wise: chart (actual bar, forecast on top, range line)
+dash.draw('chart-months', (el) => {
+  const s = dash.data('months');
+  if (s.status !== 'ok') { el.textContent = s.status === 'error' ? 'This chart could not load its data.' : ''; return; }
+  const items = s.data.map((r) => ({ label: r.label.replace(' 20', " '"), full: r.label, actual: Number(r.actual_so_far || 0), total: Number(r.revenue), low: r.low, high: r.high }));
+  const W = el.clientWidth || 700, H = 260, M = { t: 10, r: 10, b: 26, l: 56 };
+  const x = d3.scaleBand().domain(items.map((d) => d.label)).range([M.l, W - M.r]).padding(0.4);
+  const y = d3.scaleLinear().domain([0, d3.max(items, (d) => Math.max(d.total, d.high || 0)) * 1.05]).nice().range([H - M.b, M.t]);
+  const short = (v) => '₹' + (v / 1e5).toLocaleString('en-IN', { maximumFractionDigits: 1 }) + 'L';
+  el.replaceChildren();
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+    .attr('aria-label', 'Revenue by month: actual in blue, forecast in orange, with the likely range.');
+  svg.append('g').attr('class', 'grid').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - M.l - M.r)).tickFormat(''));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - M.b})`).call(d3.axisBottom(x).tickSizeOuter(0));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(short));
+  const g = svg.append('g');
+  g.selectAll('rect.a').data(items.filter((d) => d.actual > 0)).join('rect')
+    .attr('x', (d) => x(d.label)).attr('width', x.bandwidth()).attr('y', (d) => y(d.actual)).attr('height', (d) => y(0) - y(d.actual)).attr('rx', 3).style('fill', '#2563eb');
+  g.selectAll('rect.f').data(items.filter((d) => d.total > d.actual)).join('rect')
+    .attr('x', (d) => x(d.label)).attr('width', x.bandwidth()).attr('y', (d) => y(d.total))
+    .attr('height', (d) => Math.max(0, y(d.actual) - y(d.total) - (d.actual > 0 ? 2 : 0))).attr('rx', 3).style('fill', '#ea7a2c');
+  const rng = items.filter((d) => d.low != null);
+  const cx = (d) => x(d.label) + x.bandwidth() / 2;
+  g.selectAll('line.r').data(rng).join('line').attr('x1', cx).attr('x2', cx).attr('y1', (d) => y(d.low)).attr('y2', (d) => y(d.high)).style('stroke', '#8a8880').style('stroke-width', 2);
+  for (const k of ['low', 'high']) g.append('g').selectAll('line').data(rng).join('line')
+    .attr('x1', (d) => cx(d) - 8).attr('x2', (d) => cx(d) + 8).attr('y1', (d) => y(d[k])).attr('y2', (d) => y(d[k])).style('stroke', '#8a8880').style('stroke-width', 2);
+  g.selectAll('text.v').data(items).join('text').attr('x', cx).attr('y', (d) => y(d.high != null ? Math.max(d.total, d.high) : d.total) - 6)
+    .attr('text-anchor', 'middle').style('font-size', '12px').style('fill', '#1f1e1d').text((d) => short(d.total));
+  let tip = el.querySelector('.t44-tip');
+  if (!tip) { tip = document.createElement('div'); tip.className = 't44-tip'; tip.hidden = true; el.appendChild(tip); }
+  g.selectAll('rect.hit').data(items).join('rect').attr('x', (d) => x(d.label) - x.step() * x.padding() / 2).attr('width', x.step())
+    .attr('y', M.t).attr('height', H - M.t - M.b).style('fill', 'transparent')
+    .on('pointermove', (ev, d) => {
+      const [px, py] = d3.pointer(ev, el);
+      const lines = [d.full];
+      if (d.actual) lines.push(`Actual ${t44.inr(d.actual)}`);
+      if (d.total > d.actual) lines.push(`Forecast ${t44.inr(d.total - d.actual)}`, `Total ${t44.inr(d.total)}`);
+      if (d.low != null) lines.push(`Range ${t44.inr(d.low)} – ${t44.inr(d.high)}`);
+      tip.replaceChildren(...lines.map((t) => { const e = document.createElement('div'); e.textContent = t; return e; }));
+      tip.hidden = false;
+      tip.style.left = Math.max(0, Math.min(el.clientWidth - tip.offsetWidth, px + 12)) + 'px';
+      tip.style.top = Math.max(0, py - 10) + 'px';
+    }).on('pointerleave', () => { tip.hidden = true; });
+});
+</script>
